@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C21872" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bóna Atelier" />
+  <title>Bóna Atelier — POS, Clientes y Cartera</title>
+  <style>
+    :root {
+      --primary: #8E1352;
+      --primary-light: #C21872;
+      --accent: #C21872;
+      --accent-soft: #FCE4F1;
+      --bg: #FAF5F0;
+      --card: #FFFFFF;
+      --text: #2D2228;
+      --muted: #6E5D66;
+      --border: #EBDCE4;
+      --success: #2E7D32;
+      --success-bg: #E8F5E9;
+      --danger: #C62828;
+      --danger-bg: #FFEBEE;
+      --warning: #EF6C00;
+      --warning-bg: #FFF3E0;
+      --info: #1565C0;
+      --info-bg: #E3F2FD;
+      --shadow: 0 2px 8px rgba(142, 19, 82, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #FAF1E6;
+      color: #C21872;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -1px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    .store-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .store-sub {
+      margin: 2px 0 0;
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+
+    .badge-count {
+      background: rgba(255,255,255,0.2);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 200;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 9px 4px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Containers */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Inputs & Controls */
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #FCF9F7;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    /* KPI Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .kpi-value {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-top: 3px;
+      color: var(--primary);
+    }
+
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.success { color: var(--success); }
+
+    /* Segmented Tariff Switch */
+    .tariff-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #F6EBF1;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tariff-opt {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tariff-opt.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    /* Quick Product Search Dropdown */
+    .search-box { position: relative; }
+
+    .search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 150;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .search-results.open { display: block; }
+
+    .search-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #F3EBF0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:active { background: var(--accent-soft); }
+    .search-item.sold-out { opacity: 0.55; background: #FAFAFA; }
+
+    .si-name { font-weight: 600; font-size: 0.9rem; }
+    .si-meta { font-size: 0.75rem; color: var(--muted); }
+    .si-price { font-weight: 800; color: var(--primary); font-size: 0.92rem; text-align: right; }
+
+    /* Cart Items */
+    .cart-empty {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #FDFBFA;
+    }
+
+    .ci-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ci-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+
+    .ci-size {
+      display: inline-block;
+      font-size: 0.72rem;
+      background: var(--accent-soft);
+      color: var(--primary);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .btn-remove {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ci-controls {
+      display: grid;
+      grid-template-columns: 110px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      border: none;
+      background: #F6EBF1;
+      color: var(--primary);
+      width: 32px;
+      height: 34px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-val { flex: 1; text-align: center; font-weight: 700; font-size: 0.92rem; }
+    .ci-price-input { padding: 6px 8px !important; font-size: 0.88rem !important; font-weight: 700; text-align: right; }
+    .ci-subtotal { text-align: right; font-weight: 800; color: var(--primary); font-size: 0.95rem; }
+
+    /* Totals Box */
+    .totals-box {
+      background: #FAF3F7;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .tot-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 0.9rem; }
+    .tot-row.grand {
+      border-top: 1.5px dashed var(--border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .tot-row.balance { font-weight: 800; color: var(--accent); font-size: 1rem; }
+    .tot-row.paid-full { font-weight: 800; color: var(--success); font-size: 0.95rem; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-sm { padding: 7px 10px; font-size: 0.78rem; border-radius: 9px; width: auto; }
+
+    /* Filter Chips */
+    .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Client Cards */
+    .client-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--border);
+    }
+    .client-card.has-debt { border-left-color: var(--accent); }
+    .client-card.has-credit { border-left-color: var(--info); }
+    .client-card.is-settled { border-left-color: var(--success); }
+
+    .cc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cc-name { font-weight: 800; font-size: 0.98rem; color: var(--text); }
+    .cc-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .balance-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
+    .balance-badge.debt { background: var(--accent-soft); color: var(--accent); }
+    .balance-badge.credit { background: var(--info-bg); color: var(--info); }
+    .balance-badge.settled { background: var(--success-bg); color: var(--success); }
+
+    .cc-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #FAF5F8;
+      padding: 7px 8px;
+      border-radius: 9px;
+      margin: 9px 0;
+      font-size: 0.74rem;
+    }
+    .cc-metrics span { color: var(--muted); display: block; font-size: 0.67rem; }
+    .cc-metrics strong { color: var(--text); font-size: 0.84rem; }
+    .cc-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+
+    /* Ledger Rows */
+    .mov-row {
+      border-bottom: 1px solid #F3EBF0;
+      padding: 9px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .mov-row:last-child { border-bottom: none; }
+    .mov-tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+    .mov-tag.venta { background: var(--warning-bg); color: var(--warning); }
+    .mov-tag.abono { background: var(--success-bg); color: var(--success); }
+    .mov-tag.mixto { background: var(--info-bg); color: var(--info); }
+    .mov-desc { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-top: 2px; }
+    .mov-date { font-size: 0.72rem; color: var(--muted); }
+    .mov-amounts { text-align: right; white-space: nowrap; flex-shrink: 0; }
+
+    /* Catalog Cards */
+    .prod-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prod-card.is-sold-out { border-left: 4px solid var(--danger); background: #FFFBFB; }
+    .pc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .pc-name { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+    .pc-size-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 3px;
+    }
+    .status-pill { padding: 4px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 800; border: none; cursor: pointer; flex-shrink: 0; }
+    .status-pill.avail { background: var(--success-bg); color: var(--success); }
+    .status-pill.out { background: var(--danger-bg); color: var(--danger); }
+    .pc-prices { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: #FAF5F8; padding: 8px 10px; border-radius: 9px; }
+    .price-tag span { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .price-tag strong { font-size: 0.95rem; color: var(--primary); }
+    .pc-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      gap: 8px;
+    }
+    .modal-header h3 { margin: 0; font-size: 1.02rem; color: var(--primary); }
+    .close-modal { background: none; border: none; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--muted); }
+
+    #receiptPreviewImg { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
+
+    .client-saldo-pill {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2D2228;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 400;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 90%;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Dashboard */
+    .dash-bar-row { margin-bottom: 10px; }
+    .dash-bar-header { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+    .dash-bar-track { background: #F3EBF0; border-radius: 8px; height: 12px; overflow: hidden; display: flex; }
+    .dash-bar-fill-sales { background: var(--primary); height: 100%; transition: width 0.3s ease; }
+    .dash-bar-fill-paid { background: var(--success); height: 100%; transition: width 0.3s ease; }
+    .credit-risk-badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 800; }
+    .credit-risk-high { background: var(--danger-bg); color: var(--danger); }
+    .credit-risk-mid { background: var(--warning-bg); color: var(--warning); }
+    .credit-risk-ok { background: var(--success-bg); color: var(--success); }
+    .rank-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #F3EBF0; gap: 8px; }
+    .rank-item:last-child { border-bottom: none; }
+  </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-row">
+        <div class="brand-monogram">Bᗺ</div>
+        <div>
+          <h1 class="store-title">BÓNA ATELIER</h1>
+          <p class="store-sub">Ventas, Cartera & Catálogo • Cali • 318 424 7693</p>
+        </div>
+      </div>
+      <span class="badge-count" id="headerStats" onclick="switchTab('clients')">Cartera: $0</span>
+    </div>
+  </header>
+
+  <div class="toast" id="toast">Mensaje</div>
+
+  <!-- TAB 1: GENERADOR DE RECIBO / VENTA -->
+  <main class="container tab-section active" id="tab-pos">
+    <div class="card">
+      <div class="card-title">
+        <span>🧾 Nueva Venta / Recibo</span>
+        <button class="btn btn-outline btn-sm" onclick="clearCurrentReceipt()">Limpiar</button>
+      </div>
+      <div class="row-2" style="margin-bottom: 8px;">
+        <div>
+          <label>Clienta (elige o escribe nueva)</label>
+          <input type="text" id="clientName" list="clientsDatalist" placeholder="Ej: Laura Gómez" oninput="onPosClientInput()" onchange="onPosClientInput()" />
+          <datalist id="clientsDatalist"></datalist>
+        </div>
+        <div>
+          <label>Fecha del pedido *</label>
+          <input type="date" id="saleDate" onchange="saveDraft()" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 8px;">
+        <label>Tarifa aplicada</label>
+        <div class="tariff-switch">
+          <button type="button" class="tariff-opt active" id="btnTariffDetal" onclick="setTariff('retail')">Detal</button>
+          <button type="button" class="tariff-opt" id="btnTariffMayor" onclick="setTariff('wholesale')">Mayor</button>
+        </div>
+      </div>
+
+      <div class="client-saldo-pill" id="posClientBalanceBanner"></div>
+
+      <div class="search-box" style="margin-top: 8px;">
+        <label>Buscar y agregar producto del catálogo</label>
+        <input type="text" id="posSearchInput" placeholder="Escribe prenda, vestido, blusa..." oninput="renderPosSearch()" onfocus="renderPosSearch()" />
+        <div class="search-results" id="posSearchResults"></div>
+      </div>
+
+      <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openQuickDepositModal()">💵 Solo Abono (sin prenda)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openCustomItemModal()">+ Ítem manual</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🛍️ Prendas seleccionadas</span>
+        <span id="cartCountBadge" style="font-size:0.8rem; color:var(--muted);">0 prendas</span>
+      </div>
+
+      <div id="cartContainer">
+        <div class="cart-empty">Aún no has agregado productos a este recibo.<br/>Crea tus prendas en <strong>Catálogo</strong> o usa <strong>+ Ítem manual</strong>.</div>
+      </div>
+
+      <div class="totals-box">
+        <div class="tot-row">
+          <span>Subtotal prendas:</span>
+          <strong id="lblSubtotal">$0</strong>
+        </div>
+
+        <div class="row-2" style="margin: 8px 0;">
+          <div>
+            <label>Descuento ($ o %)</label>
+            <div style="display:flex; gap:4px;">
+              <input type="number" id="discountVal" placeholder="0" min="0" oninput="recalcTotals()" />
+              <select id="discountType" style="width:72px; padding:8px 6px;" onchange="recalcTotals()">
+                <option value="amount">$</option>
+                <option value="percent">%</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Abono recibido ($)</label>
+            <input type="number" id="depositVal" placeholder="Ej: 50000" min="0" oninput="recalcTotals()" />
+          </div>
+        </div>
+        <div id="posDepositDateRow" style="display:none; margin-bottom:8px;">
+          <label>Fecha del abono (si es distinta a la del pedido)</label>
+          <input type="date" id="depositDate" onchange="saveDraft()" />
+        </div>
+
+        <div class="tot-row" id="rowDiscount" style="display:none; color:var(--success);">
+          <span>Descuento aplicado:</span>
+          <strong id="lblDiscount">-$0</strong>
+        </div>
+
+        <div class="tot-row grand">
+          <span>TOTAL VENTA:</span>
+          <span id="lblTotal">$0</span>
+        </div>
+
+        <div class="tot-row" id="rowDeposit" style="display:none;">
+          <span>Abonado hoy:</span>
+          <strong id="lblDeposit">$0</strong>
+        </div>
+
+        <div class="tot-row balance" id="rowBalance" style="display:none;">
+          <span>SALDO ESTA VENTA:</span>
+          <span id="lblBalance">$0</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px; display: grid; gap: 8px;">
+        <button type="button" class="btn btn-accent" onclick="registerSaleToAccount()">
+          ✅ Guardar Venta en Estado de Cuenta
+        </button>
+        <button type="button" class="btn btn-primary" onclick="generateImageReceipt()">
+          🖼️ Generar Imagen PNG del Recibo
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🕒 Últimos Movimientos en Cuenta</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('clients')">Ver Cartera</button>
+      </div>
+      <div id="recentLedgerContainer">
+        <div class="cart-empty" style="padding:10px;">Aún no hay movimientos registrados.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 2: CLIENTES Y CARTERA -->
+  <main class="container tab-section" id="tab-clients">
+    <div class="card" style="padding: 10px 12px; margin-bottom: 10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:0.78rem; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.3px;">📅 Filtrar Cartera por Año</span>
+        <span id="yearFilterActiveLabel" style="font-size:0.74rem; font-weight:700; color:var(--accent);">Acumulado Total</span>
+      </div>
+      <div class="filter-chips" id="yearFilterChips" style="margin-bottom:0;"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Por Cobrar</span>
+        <span class="kpi-value accent" id="kpiReceivable">$0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Abonado</span>
+        <span class="kpi-value success" id="kpiPaid">$0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Vendido</span>
+        <span class="kpi-value" id="kpiSold">$0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📒 Clientes y Estados de Cuenta</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-success btn-sm" onclick="exportToExcel()">📊 Excel</button>
+          <button type="button" class="btn btn-accent btn-sm" onclick="openClientModal()">+ Nueva</button>
+        </div>
+      </div>
+
+      <input type="text" id="clientSearchInput" placeholder="🔍 Buscar clienta por nombre o teléfono..." oninput="renderClients()" style="margin-bottom: 10px;" />
+
+      <div class="filter-chips">
+        <button class="chip active" onclick="setClientFilter('debt', this)">Con Saldo Pendiente</button>
+        <button class="chip" onclick="setClientFilter('all', this)">Todas</button>
+        <button class="chip" onclick="setClientFilter('settled', this)">Al Día ($0)</button>
+        <button class="chip" onclick="setClientFilter('credit', this)">Saldo a Favor</button>
+      </div>
+    </div>
+
+    <div id="clientsListContainer"></div>
+  </main>
+
+  <!-- TAB 3: CATÁLOGO Y PRECIOS -->
+  <main class="container tab-section" id="tab-catalog">
+    <div class="card">
+      <div class="card-title">
+        <span>📦 Catálogo de Productos</span>
+        <button type="button" class="btn btn-accent btn-sm" onclick="openProductModal()">+ Nuevo Producto</button>
+      </div>
+
+      <input type="text" id="catalogSearchInput" placeholder="🔍 Buscar por nombre o talla..." oninput="renderCatalog()" style="margin-bottom: 10px;" />
+
+      <div class="filter-chips">
+        <button class="chip active" onclick="setCatalogFilter('all', this)">Todos</button>
+        <button class="chip" onclick="setCatalogFilter('avail', this)">Disponibles</button>
+        <button class="chip" onclick="setCatalogFilter('out', this)">Agotados</button>
+      </div>
+    </div>
+
+    <div id="catalogListContainer"></div>
+
+    <div class="card">
+      <div class="card-title"><span>⚙️ Respaldo y Migración Excel / JSON</span></div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+        Todo se guarda automáticamente en este celular (sin internet). Usa <strong>Respaldo JSON</strong> periódicamente para guardar una copia de seguridad.
+      </p>
+      <div style="display:grid; gap:8px;">
+        <button type="button" class="btn btn-success btn-sm" style="width:100%;" onclick="exportToExcel()">📊 Exportar Todo a Excel (.xlsx con Dashboard)</button>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="exportBackup()">⬇️ Respaldo JSON</button>
+          <label class="btn btn-accent btn-sm" style="width:100%; margin:0; cursor:pointer;">
+            ⬆️ Restaurar JSON
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 4: DASHBOARD Y ANÁLISIS -->
+  <main class="container tab-section" id="tab-dashboard">
+    <div class="card" style="padding: 12px;">
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>📊 Dashboard de Ventas y Cartera</span>
+        <button type="button" class="btn btn-success btn-sm" onclick="exportToExcel()">📊 Exportar Excel</button>
+      </div>
+      <div class="row-2" style="margin-bottom:8px;">
+        <div>
+          <span style="display:block; font-size:0.72rem; color:var(--muted); font-weight:600; margin-bottom:3px;">Año de análisis:</span>
+          <select id="dashYearSelect" style="padding:6px 10px; font-size:0.82rem; font-weight:700;" onchange="renderDashboard()">
+            <option value="all">Todos los años</option>
+          </select>
+        </div>
+        <div>
+          <span style="display:block; font-size:0.72rem; color:var(--muted); font-weight:600; margin-bottom:3px;">Mes de análisis:</span>
+          <select id="dashMonthSelect" style="padding:6px 10px; font-size:0.82rem; font-weight:700;" onchange="renderDashboard()">
+            <option value="all">Todos los meses</option>
+            <option value="01">Enero</option>
+            <option value="02">Febrero</option>
+            <option value="03">Marzo</option>
+            <option value="04">Abril</option>
+            <option value="05">Mayo</option>
+            <option value="06">Junio</option>
+            <option value="07">Julio</option>
+            <option value="08">Agosto</option>
+            <option value="09">Septiembre</option>
+            <option value="10">Octubre</option>
+            <option value="11">Noviembre</option>
+            <option value="12">Diciembre</option>
+          </select>
+        </div>
+      </div>
+      <div style="background:#FAF3F7; border:1px solid var(--border); border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--primary);">⚠️ Tope alerta de crédito ($):</span>
+        <input type="number" id="creditLimitInput" value="300000" min="0" step="10000" style="width:130px; padding:5px 8px; font-size:0.85rem; font-weight:800; text-align:right;" onchange="saveCreditLimit(); renderDashboard();" />
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Ventas Periodo</span>
+        <span class="kpi-value" id="dashKpiSales">$0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Recaudo Abonos</span>
+        <span class="kpi-value success" id="dashKpiPaid">$0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Cartera Total</span>
+        <span class="kpi-value accent" id="dashKpiDebt">$0</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="kpi-card">
+        <span class="kpi-label">Costo Mercancía Vendida</span>
+        <span class="kpi-value" id="dashKpiCost">$0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Utilidad Neta</span>
+        <span class="kpi-value success" id="dashKpiNetProfit">$0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🚨 Clientas con Mayor Saldo (Control de Crédito)</span></div>
+      <p style="font-size:0.76rem; color:var(--muted); margin-top:0; margin-bottom:8px;">
+        Revisa quién tiene el saldo más alto antes de soltar más mercancía a crédito. Toca una clienta para ver su estado de cuenta o generar su imagen PNG.
+      </p>
+      <div id="dashTopDebtorsContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📅 Ventas vs. Abonos por Mes</span></div>
+      <div style="display:flex; gap:12px; font-size:0.74rem; font-weight:700; margin-bottom:10px;">
+        <span style="color:var(--primary);">■ Ventas del mes</span>
+        <span style="color:var(--success);">■ Abonos recibidos</span>
+      </div>
+      <div id="dashMonthlyChartContainer"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-pos" onclick="switchTab('pos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+      </svg>
+      <span>Recibo / Venta</span>
+    </button>
+    <button class="nav-btn" id="nav-clients" onclick="switchTab('clients')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      <span>Clientes & Cartera</span>
+    </button>
+    <button class="nav-btn" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 20V10M12 20V4M6 20v-6"/>
+      </svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" id="nav-catalog" onclick="switchTab('catalog')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+      </svg>
+      <span>Catálogo</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: ESTADO DE CUENTA -->
+  <div class="modal-backdrop" id="statementModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="stmtClientName">Estado de Cuenta</h3>
+          <div id="stmtClientMeta" style="font-size:0.75rem; color:var(--muted);"></div>
+        </div>
+        <button class="close-modal" onclick="closeModal('statementModal')">&times;</button>
+      </div>
+
+      <div class="cc-metrics" id="stmtSummaryBox" style="margin-top:0;"></div>
+
+      <div class="row-2" style="margin-bottom: 10px;">
+        <button type="button" class="btn btn-success btn-sm" style="width:100%;" id="btnStmtAddDeposit">💵 Registrar Abono</button>
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="btnStmtImagePNG">🖼️ Imagen PNG Detallada</button>
+      </div>
+      <div class="row-3" style="margin-bottom: 12px;">
+        <button type="button" class="btn btn-success btn-sm" style="width:100%;" id="btnStmtExportExcel">📊 Excel</button>
+        <button type="button" class="btn btn-accent btn-sm" style="width:100%;" id="btnStmtNewSale">🛍️ Venta</button>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%;" id="btnStmtEditClient">✏️ Editar</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:0.84rem; color:var(--primary);">Historial de Movimientos</strong>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <select id="stmtYearSelect" style="width:auto; padding:4px 6px; font-size:0.78rem;" onchange="refreshCurrentStatement()">
+            <option value="all">Todos los años</option>
+          </select>
+          <select id="stmtFilterSelect" style="width:auto; padding:4px 8px; font-size:0.78rem;" onchange="refreshCurrentStatement()">
+            <option value="recent">Últimos 40</option>
+            <option value="all">Todo el historial</option>
+            <option value="ventas">Solo Ventas</option>
+            <option value="abonos">Solo Abonos</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="stmtMovementsList" style="border-top:1px solid var(--border); max-height:46vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ABONO RÁPIDO -->
+  <div class="modal-backdrop" id="depositModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>💵 Registrar Abono a Cuenta</h3>
+        <button class="close-modal" onclick="closeModal('depositModal')">&times;</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Clienta *</label>
+        <input type="text" id="depClientInput" list="clientsDatalist" placeholder="Selecciona o escribe el nombre" oninput="updateDepositModalPreview()" />
+        <div id="depCurrentBalanceInfo" style="font-size:0.78rem; color:var(--accent); font-weight:700; margin-top:4px;"></div>
+      </div>
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label>Valor del Abono ($) *</label>
+          <input type="number" id="depAmountInput" placeholder="Ej: 100000" min="1" oninput="updateDepositModalPreview()" />
+        </div>
+        <div>
+          <label>Fecha *</label>
+          <input type="date" id="depDateInput" />
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Nota / Medio de pago</label>
+        <input type="text" id="depNoteInput" placeholder="Ej: Abono Nequi, efectivo, transferencia..." value="Abono recibido" />
+      </div>
+      <div id="depNewBalancePreview" style="background:#FAF3F7; padding:9px 12px; border-radius:10px; font-size:0.84rem; font-weight:700; margin-bottom:12px; display:none;"></div>
+      <button type="button" class="btn btn-success" onclick="saveQuickDeposit()">✅ Guardar Abono</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CLIENTA -->
+  <div class="modal-backdrop" id="clientModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Nueva Clienta</h3>
+        <button class="close-modal" onclick="closeModal('clientModal')">&times;</button>
+      </div>
+      <input type="hidden" id="editClientId" />
+      <div style="margin-bottom:10px;">
+        <label>Nombre completo *</label>
+        <input type="text" id="cliNameInput" placeholder="Ej: Laura Gómez" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Celular / WhatsApp (opcional, 10 dígitos)</label>
+        <input type="tel" id="cliPhoneInput" placeholder="Ej: 3001234567" />
+      </div>
+      <div style="margin-bottom:10px;" id="cliInitialBalanceGroup">
+        <label>Saldo inicial pendiente ($) — opcional</label>
+        <input type="number" id="cliInitialBalanceInput" placeholder="0" min="0" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Notas (talla habitual, dirección, ciudad...)</label>
+        <input type="text" id="cliNotesInput" placeholder="Ej: Talla M, compra al por mayor" />
+      </div>
+      <button type="button" class="btn btn-primary" onclick="saveClient()">Guardar Clienta</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUCTO -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="prodModalTitle">Nuevo Producto</h3>
+        <button class="close-modal" onclick="closeModal('productModal')">&times;</button>
+      </div>
+      <input type="hidden" id="editProdId" />
+      <div style="margin-bottom:10px;">
+        <label>Nombre del Producto / Referencia *</label>
+        <input type="text" id="prodNameInput" placeholder="Ej: Vestido Satinado" />
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>Tipo de Talla *</label>
+        <select id="prodSizeSelect" onchange="toggleCustomSizeInput()">
+          <option value="Talla Única">Talla Única</option>
+          <option value="S a XL">S a XL</option>
+          <option value="S, M, L">S, M, L</option>
+          <option value="XXL / Plus">XXL / Plus</option>
+          <option value="6 a 16 (Dama)">6 a 16 (Dama)</option>
+          <option value="2 a 16 (Infantil)">2 a 16 (Infantil)</option>
+          <option value="Tallas Bebé">Tallas Bebé</option>
+          <option value="CUSTOM">Otra talla (escribir manual)...</option>
+        </select>
+        <input type="text" id="prodSizeCustom" placeholder="Escribe la talla (ej: 36 a 42)" style="display:none; margin-top:6px;" />
+      </div>
+
+      <div class="row-3" style="margin-bottom:14px;">
+        <div>
+          <label>Precio Costo ($)</label>
+          <input type="number" id="prodCostInput" placeholder="Ej: 28000" min="0" />
+        </div>
+        <div>
+          <label>Precio Mayor ($) *</label>
+          <input type="number" id="prodWholesaleInput" placeholder="Ej: 40000" min="0" />
+        </div>
+        <div>
+          <label>Precio Detal ($) *</label>
+          <input type="number" id="prodRetailInput" placeholder="Ej: 68000" min="0" />
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="saveProduct()">Guardar Producto</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ÍTEM MANUAL -->
+  <div class="modal-backdrop" id="customItemModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Agregar Ítem Manual al Recibo</h3>
+        <button class="close-modal" onclick="closeModal('customItemModal')">&times;</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Descripción de la prenda / artículo *</label>
+        <input type="text" id="customItemName" placeholder="Ej: Domicilio / Envío o Prenda especial" />
+      </div>
+      <div class="row-3" style="margin-bottom:14px;">
+        <div>
+          <label>Talla</label>
+          <input type="text" id="customItemSize" value="Talla Única" />
+        </div>
+        <div>
+          <label>Cantidad</label>
+          <input type="number" id="customItemQty" value="1" min="1" />
+        </div>
+        <div>
+          <label>Precio Unit. ($)</label>
+          <input type="number" id="customItemPrice" placeholder="25000" min="0" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-accent" onclick="addCustomItemToCart()">Agregar al Recibo</button>
+    </div>
+  </div>
+
+  <!-- MODAL: VISTA PREVIA IMAGEN -->
+  <div class="modal-backdrop" id="imageModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="imageModalTitle">Comprobante de Venta</h3>
+        <button class="close-modal" onclick="closeModal('imageModal')">&times;</button>
+      </div>
+      <img id="receiptPreviewImg" alt="Comprobante Bóna Atelier" />
+      <a id="downloadReceiptLink" class="btn btn-primary" download="Recibo_Bona_Atelier.png" style="text-decoration:none;">
+        ⬇️ Descargar Imagen PNG
+      </a>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR MOVIMIENTO -->
+  <div class="modal-backdrop" id="editMovementModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="editMovTitle">Editar Movimiento</h3>
+          <div id="editMovClientLabel" style="font-size:0.76rem; color:var(--muted);"></div>
+        </div>
+        <button class="close-modal" onclick="closeModal('editMovementModal')">&times;</button>
+      </div>
+      <input type="hidden" id="editMovId" />
+      <input type="hidden" id="editMovMode" />
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label>Fecha del movimiento *</label>
+          <input type="date" id="editMovDate" />
+        </div>
+        <div id="editMovAbonoGroup">
+          <label id="editMovAbonoLabel">Abono recibido ($)</label>
+          <input type="number" id="editMovAbono" min="0" placeholder="0" oninput="recalcEditMovTotals()" />
+        </div>
+      </div>
+
+      <div id="editMovSaleSection">
+        <div class="search-box" style="margin-bottom:8px;">
+          <label>Agregar otra prenda a esta venta (del catálogo)</label>
+          <input type="text" id="editMovSearchInput" placeholder="Buscar prenda para adicionar..." oninput="renderEditMovSearch()" onfocus="renderEditMovSearch()" />
+          <div class="search-results" id="editMovSearchResults"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:0.84rem; color:var(--primary);">Prendas en esta venta</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addManualItemToEditMov()">+ Ítem manual</button>
+        </div>
+        <div id="editMovItemsContainer" style="margin-bottom:10px;"></div>
+
+        <div class="row-2" style="margin-bottom:10px;">
+          <div>
+            <label>Descuento ($)</label>
+            <input type="number" id="editMovDiscount" min="0" placeholder="0" oninput="recalcEditMovTotals()" />
+          </div>
+          <div>
+            <label>Nota / detalle adicional</label>
+            <input type="text" id="editMovNote" placeholder="Ej: Devolución 1 blusa" />
+          </div>
+        </div>
+
+        <div class="totals-box" style="margin-top:0; margin-bottom:12px;">
+          <div class="tot-row"><span>Total Venta:</span><strong id="editMovLblTotal">$0</strong></div>
+          <div class="tot-row"><span>Abono:</span><strong id="editMovLblAbono" style="color:var(--success);">$0</strong></div>
+          <div class="tot-row grand" style="font-size:1rem;"><span>SALDO DE ESTA VENTA:</span><span id="editMovLblSaldo">$0</span></div>
+        </div>
+      </div>
+
+      <div id="editMovDepositOnlySection" style="display:none; margin-bottom:12px;">
+        <label>Nota / Medio de pago</label>
+        <input type="text" id="editMovDescInput" placeholder="Ej: Abono Nequi, efectivo..." />
+      </div>
+
+      <button type="button" class="btn btn-accent" onclick="saveEditedMovement()">💾 Guardar Cambios</button>
+    </div>
+  </div>
+
+  <canvas id="receiptCanvas" style="display:none;"></canvas>
+
+  <script>
+    // Catálogo vacío para iniciar desde cero en 2027
+    const DEFAULT_CATALOG = [];
+
+    // Claves independientes para Bóna Atelier
+    const STORAGE_KEYS = {
+      CATALOG: 'bona_catalog_v1',
+      CART: 'bona_cart_v1',
+      DRAFT: 'bona_draft_v1',
+      CLIENTS: 'bona_clients_v1',
+      LEDGER: 'bona_ledger_v1',
+      CREDIT_LIMIT: 'bona_credit_limit_v1'
+    };
+
+    let catalog = [];
+    let cart = [];
+    let clients = [];
+    let ledger = [];
+    let currentTariff = 'retail';
+    let catalogFilter = 'all';
+    let clientFilter = 'debt';
+    let yearFilter = 'all';
+    let activeStatementClientId = null;
+
+    function formatCOP(num) {
+      const n = Math.round(Number(num) || 0);
+      if (n < 0) return '-$' + Math.abs(n).toLocaleString('es-CO');
+      return '$' + n.toLocaleString('es-CO');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return 'Sin fecha';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function slugifyName(name) {
+      return 'cli-' + name.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function initApp() {
+      try {
+        const savedCat = localStorage.getItem(STORAGE_KEYS.CATALOG);
+        catalog = savedCat ? JSON.parse(savedCat) : [...DEFAULT_CATALOG];
+      } catch (e) { catalog = []; }
+
+      try {
+        const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+        cart = savedCart ? JSON.parse(savedCart) : [];
+      } catch (e) { cart = []; }
+
+      try {
+        const savedClients = localStorage.getItem(STORAGE_KEYS.CLIENTS);
+        clients = savedClients ? JSON.parse(savedClients) : [];
+      } catch (e) { clients = []; }
+
+      try {
+        const savedLedger = localStorage.getItem(STORAGE_KEYS.LEDGER);
+        ledger = savedLedger ? JSON.parse(savedLedger) : [];
+      } catch (e) { ledger = []; }
+
+      const savedDraft = localStorage.getItem(STORAGE_KEYS.DRAFT);
+      if (savedDraft) {
+        try {
+          const d = JSON.parse(savedDraft);
+          document.getElementById('clientName').value = d.clientName || '';
+          document.getElementById('discountVal').value = d.discountVal || '';
+          document.getElementById('discountType').value = d.discountType || 'amount';
+          document.getElementById('depositVal').value = d.depositVal || '';
+          document.getElementById('saleDate').value = d.saleDate || todayISO();
+          document.getElementById('depositDate').value = d.depositDate || '';
+          if (d.tariff) setTariff(d.tariff, false);
+        } catch (e) {}
+      } else {
+        document.getElementById('saleDate').value = todayISO();
+      }
+
+      const savedLimit = localStorage.getItem(STORAGE_KEYS.CREDIT_LIMIT);
+      if (savedLimit && document.getElementById('creditLimitInput')) {
+        document.getElementById('creditLimitInput').value = savedLimit;
+      }
+
+      refreshClientsDatalist();
+      renderYearFilterChips();
+      updateAllStats();
+      renderCart();
+      renderRecentLedger();
+      renderClients();
+      renderCatalog();
+      onPosClientInput();
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-box')) {
+          document.getElementById('posSearchResults').classList.remove('open');
+          const emr = document.getElementById('editMovSearchResults');
+          if (emr) emr.classList.remove('open');
+        }
+      });
+    }
+
+    function saveCatalog() { localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog)); }
+    function saveCart() { localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart)); }
+    function saveClientsAndLedger() {
+      localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(clients));
+      localStorage.setItem(STORAGE_KEYS.LEDGER, JSON.stringify(ledger));
+      refreshClientsDatalist();
+      renderYearFilterChips();
+      updateAllStats();
+    }
+
+    function saveDraft() {
+      const draft = {
+        clientName: document.getElementById('clientName').value,
+        discountVal: document.getElementById('discountVal').value,
+        discountType: document.getElementById('discountType').value,
+        depositVal: document.getElementById('depositVal').value,
+        saleDate: document.getElementById('saleDate').value,
+        depositDate: document.getElementById('depositDate').value,
+        tariff: currentTariff
+      };
+      localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
+    }
+
+    function findClientByName(name) {
+      const q = (name || '').trim().toLowerCase();
+      if (!q) return null;
+      return clients.find(c => c.name.trim().toLowerCase() === q) || null;
+    }
+
+    function ensureClientExists(name) {
+      const clean = (name || '').trim().replace(/\s+/g, ' ') || 'Cliente General';
+      let existing = findClientByName(clean);
+      if (existing) return existing;
+      const newClient = {
+        id: slugifyName(clean) + '-' + String(Date.now()).slice(-4),
+        name: clean,
+        phone: '',
+        notes: '',
+        createdAt: todayISO()
+      };
+      clients.push(newClient);
+      return newClient;
+    }
+
+    function getClientSummary(clientId, year = 'all') {
+      let debe = 0, abono = 0, count = 0, lastDate = '';
+      for (let i = 0; i < ledger.length; i++) {
+        const m = ledger[i];
+        if (m.clientId === clientId) {
+          if (year !== 'all' && !(m.date || '').startsWith(year)) continue;
+          debe += Number(m.debe) || 0;
+          abono += Number(m.abono) || 0;
+          count++;
+          if (m.date && m.date > lastDate) lastDate = m.date;
+        }
+      }
+      return { debe, abono, saldo: debe - abono, count, lastDate };
+    }
+
+    function getAvailableYears() {
+      const set = new Set();
+      ledger.forEach(m => {
+        if (m.date && m.date.length >= 4) {
+          const y = m.date.slice(0, 4);
+          if (/^\d{4}$/.test(y)) set.add(y);
+        }
+      });
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    function setYearFilter(year) {
+      yearFilter = year;
+      renderYearFilterChips();
+      updateAllStats();
+      renderClients();
+    }
+
+    function renderYearFilterChips() {
+      const container = document.getElementById('yearFilterChips');
+      const labelEl = document.getElementById('yearFilterActiveLabel');
+      if (!container) return;
+      const years = getAvailableYears();
+      if (yearFilter !== 'all' && !years.includes(yearFilter)) yearFilter = 'all';
+      if (labelEl) labelEl.textContent = yearFilter === 'all' ? 'Acumulado Total' : `Año ${yearFilter}`;
+      const options = [{ value: 'all', label: 'Todos los años' }, ...years.map(y => ({ value: y, label: y }))];
+      container.innerHTML = options.map(opt => `
+        <button type="button" class="chip ${yearFilter === opt.value ? 'active' : ''}" onclick="setYearFilter('${opt.value}')">${opt.label}</button>
+      `).join('');
+    }
+
+    function updateAllStats() {
+      let globalByClient = {};
+      let filteredDebe = 0, filteredAbono = 0;
+      let filteredByClient = {};
+
+      ledger.forEach(m => {
+        const d = Number(m.debe) || 0;
+        const a = Number(m.abono) || 0;
+        globalByClient[m.clientId] = (globalByClient[m.clientId] || 0) + (d - a);
+
+        if (yearFilter === 'all' || (m.date || '').startsWith(yearFilter)) {
+          filteredDebe += d;
+          filteredAbono += a;
+          filteredByClient[m.clientId] = (filteredByClient[m.clientId] || 0) + (d - a);
+        }
+      });
+
+      let globalReceivable = 0;
+      Object.values(globalByClient).forEach(s => { if (s > 0) globalReceivable += s; });
+
+      let filteredReceivable = 0;
+      Object.values(filteredByClient).forEach(s => { if (s > 0) filteredReceivable += s; });
+
+      document.getElementById('headerStats').textContent = `Cartera: ${formatCOP(globalReceivable)}`;
+      document.getElementById('kpiReceivable').textContent = formatCOP(filteredReceivable);
+      document.getElementById('kpiPaid').textContent = formatCOP(filteredAbono);
+      document.getElementById('kpiSold').textContent = formatCOP(filteredDebe);
+    }
+
+    function refreshClientsDatalist() {
+      const dl = document.getElementById('clientsDatalist');
+      const sorted = [...clients].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      dl.innerHTML = sorted.map(c => `<option value="${c.name}"></option>`).join('');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      if (tab === 'catalog') renderCatalog();
+      if (tab === 'clients') { renderYearFilterChips(); updateAllStats(); renderClients(); }
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'pos') renderRecentLedger();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onPosClientInput() {
+      saveDraft();
+      const name = document.getElementById('clientName').value.trim();
+      const banner = document.getElementById('posClientBalanceBanner');
+      const cli = findClientByName(name);
+      if (!cli) { banner.style.display = 'none'; return; }
+      const st = getClientSummary(cli.id);
+      banner.style.display = 'flex';
+      if (st.saldo > 0) {
+        banner.style.background = 'var(--accent-soft)';
+        banner.style.color = 'var(--accent)';
+        banner.innerHTML = `<span>Saldo anterior pendiente de ${cli.name}:</span><strong>${formatCOP(st.saldo)}</strong>`;
+      } else if (st.saldo < 0) {
+        banner.style.background = 'var(--info-bg)';
+        banner.style.color = 'var(--info)';
+        banner.innerHTML = `<span>Saldo a favor de ${cli.name}:</span><strong>${formatCOP(Math.abs(st.saldo))}</strong>`;
+      } else {
+        banner.style.background = 'var(--success-bg)';
+        banner.style.color = 'var(--success)';
+        banner.innerHTML = `<span>${cli.name} está al día</span><strong>Saldo: $0</strong>`;
+      }
+    }
+
+    function setTariff(tariff, updatePrices = true) {
+      currentTariff = tariff;
+      document.getElementById('btnTariffDetal').classList.toggle('active', tariff === 'retail');
+      document.getElementById('btnTariffMayor').classList.toggle('active', tariff === 'wholesale');
+
+      if (updatePrices && cart.length > 0) {
+        cart.forEach(item => {
+          if (item.prodId) {
+            const prod = catalog.find(p => p.id === item.prodId);
+            if (prod) item.price = tariff === 'wholesale' ? prod.wholesale : prod.retail;
+          }
+        });
+        saveCart();
+        renderCart();
+        showToast(`Tarifa cambiada a ${tariff === 'wholesale' ? 'Por Mayor' : 'Detal'}`);
+      }
+      saveDraft();
+    }
+
+    function renderPosSearch() {
+      const q = document.getElementById('posSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('posSearchResults');
+      if (catalog.length === 0) {
+        box.innerHTML = `<div class="search-item"><span class="si-meta">Aún no hay productos. Agrégalos en la pestaña <strong>Catálogo</strong>.</span></div>`;
+        box.classList.add('open');
+        return;
+      }
+      const filtered = catalog.filter(p =>
+        p.name.toLowerCase().includes(q) || (p.size && p.size.toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="search-item"><span class="si-meta">No se encontraron productos con "${q}"</span></div>`;
+      } else {
+        box.innerHTML = filtered.slice(0, 25).map(p => {
+          const price = currentTariff === 'wholesale' ? p.wholesale : p.retail;
+          return `
+            <div class="search-item ${p.soldOut ? 'sold-out' : ''}" onclick="addCatalogProductToCart('${p.id}')">
+              <div>
+                <div class="si-name">${p.name} ${p.soldOut ? '<span style="color:#C62828;font-size:0.72rem;">(AGOTADO)</span>' : ''}</div>
+                <div class="si-meta">${p.size || 'Talla Única'} • Detal: ${formatCOP(p.retail)} | Mayor: ${formatCOP(p.wholesale)}</div>
+              </div>
+              <div class="si-price">${formatCOP(price)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      box.classList.add('open');
+    }
+
+    function addCatalogProductToCart(prodId) {
+      const prod = catalog.find(p => p.id === prodId);
+      if (!prod) return;
+      if (prod.soldOut) showToast('⚠️ Producto marcado como AGOTADO (agregado igual)');
+      const price = currentTariff === 'wholesale' ? prod.wholesale : prod.retail;
+      const existing = cart.find(c => c.prodId === prodId && c.price === price);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          uid: 'ci-' + Date.now() + Math.random(),
+          prodId: prod.id,
+          name: prod.name,
+          size: prod.size || 'Talla Única',
+          qty: 1,
+          price: price,
+          cost: Number(prod.cost) || 0
+        });
+      }
+      document.getElementById('posSearchInput').value = '';
+      document.getElementById('posSearchResults').classList.remove('open');
+      saveCart();
+      renderCart();
+      showToast(`+ ${prod.name}`);
+    }
+
+    function openCustomItemModal() {
+      document.getElementById('customItemName').value = '';
+      document.getElementById('customItemSize').value = 'Talla Única';
+      document.getElementById('customItemQty').value = '1';
+      document.getElementById('customItemPrice').value = '';
+      document.getElementById('customItemModal').classList.add('open');
+    }
+
+    function addCustomItemToCart() {
+      const name = document.getElementById('customItemName').value.trim();
+      const size = document.getElementById('customItemSize').value.trim() || 'Talla Única';
+      const qty = parseInt(document.getElementById('customItemQty').value) || 1;
+      const price = parseFloat(document.getElementById('customItemPrice').value) || 0;
+      if (!name) { showToast('Escribe la descripción del artículo'); return; }
+      cart.push({ uid: 'ci-' + Date.now(), prodId: null, name, size, qty, price, cost: 0 });
+      closeModal('customItemModal');
+      saveCart();
+      renderCart();
+      showToast('Ítem agregado al recibo');
+    }
+
+    function updateCartQty(uid, delta) {
+      const idx = cart.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
+
+    function updateCartPrice(uid, newPrice) {
+      const item = cart.find(c => c.uid === uid);
+      if (!item) return;
+      item.price = Math.max(0, Number(newPrice) || 0);
+      saveCart();
+      recalcTotals();
+      const subEl = document.getElementById('sub-' + uid);
+      if (subEl) subEl.textContent = formatCOP(item.qty * item.price);
+    }
+
+    function removeCartItem(uid) {
+      cart = cart.filter(c => c.uid !== uid);
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartContainer');
+      const totalUnits = cart.reduce((acc, i) => acc + i.qty, 0);
+      document.getElementById('cartCountBadge').textContent = `${totalUnits} ${totalUnits === 1 ? 'prenda' : 'prendas'}`;
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="cart-empty">Aún no has agregado productos a este recibo.<br/>Crea tus prendas en <strong>Catálogo</strong> o usa <strong>+ Ítem manual</strong>.</div>`;
+      } else {
+        container.innerHTML = cart.map(item => `
+          <div class="cart-item">
+            <div class="ci-top">
+              <div>
+                <div class="ci-title">${item.name}</div>
+                <span class="ci-size">${item.size}</span>
+              </div>
+              <button type="button" class="btn-remove" onclick="removeCartItem('${item.uid}')">&times;</button>
+            </div>
+            <div class="ci-controls">
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="updateCartQty('${item.uid}', -1)">−</button>
+                <span class="qty-val">${item.qty}</span>
+                <button type="button" class="qty-btn" onclick="updateCartQty('${item.uid}', 1)">+</button>
+              </div>
+              <div>
+                <input type="number" class="ci-price-input" value="${item.price}" min="0" oninput="updateCartPrice('${item.uid}', this.value)" />
+              </div>
+              <div class="ci-subtotal" id="sub-${item.uid}">${formatCOP(item.qty * item.price)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      recalcTotals();
+    }
+
+    function getCalculation() {
+      const subtotal = cart.reduce((acc, item) => acc + (item.qty * item.price), 0);
+      const discRaw = parseFloat(document.getElementById('discountVal').value) || 0;
+      const discType = document.getElementById('discountType').value;
+      let discountAmount = 0;
+
+      if (discRaw > 0) {
+        discountAmount = discType === 'percent'
+          ? Math.round(subtotal * (Math.min(discRaw, 100) / 100))
+          : Math.min(discRaw, subtotal);
+      }
+
+      const total = Math.max(0, subtotal - discountAmount);
+      const deposit = Math.max(0, parseFloat(document.getElementById('depositVal').value) || 0);
+      const balance = Math.max(0, total - deposit);
+
+      return { subtotal, discountAmount, total, deposit, balance };
+    }
+
+    function recalcTotals() {
+      const { subtotal, discountAmount, total, deposit, balance } = getCalculation();
+      document.getElementById('lblSubtotal').textContent = formatCOP(subtotal);
+      document.getElementById('lblTotal').textContent = formatCOP(total);
+
+      const rowDisc = document.getElementById('rowDiscount');
+      if (discountAmount > 0) {
+        rowDisc.style.display = 'flex';
+        document.getElementById('lblDiscount').textContent = '-' + formatCOP(discountAmount);
+      } else {
+        rowDisc.style.display = 'none';
+      }
+
+      const rowDep = document.getElementById('rowDeposit');
+      const rowBal = document.getElementById('rowBalance');
+      const depDateRow = document.getElementById('posDepositDateRow');
+      if (depDateRow) depDateRow.style.display = deposit > 0 ? 'block' : 'none';
+      if (deposit > 0) {
+        rowDep.style.display = 'flex';
+        document.getElementById('lblDeposit').textContent = formatCOP(deposit);
+        rowBal.style.display = 'flex';
+        if (balance === 0) {
+          rowBal.className = 'tot-row paid-full';
+          rowBal.innerHTML = `<span>ESTADO:</span><span>✅ PAGADO EN SU TOTALIDAD</span>`;
+        } else {
+          rowBal.className = 'tot-row balance';
+          rowBal.innerHTML = `<span>SALDO ESTA VENTA:</span><span>${formatCOP(balance)}</span>`;
+        }
+      } else {
+        rowDep.style.display = 'none';
+        rowBal.style.display = 'none';
+      }
+      saveDraft();
+    }
+
+    function clearCurrentReceipt(silent = false) {
+      cart = [];
+      document.getElementById('clientName').value = '';
+      document.getElementById('discountVal').value = '';
+      document.getElementById('depositVal').value = '';
+      document.getElementById('saleDate').value = todayISO();
+      document.getElementById('depositDate').value = '';
+      document.getElementById('posClientBalanceBanner').style.display = 'none';
+      saveCart();
+      saveDraft();
+      renderCart();
+      if (!silent) showToast('Recibo limpiado');
+    }
+
+    function registerSaleToAccount() {
+      if (cart.length === 0) { showToast('Agrega al menos una prenda primero'); return; }
+      const rawName = document.getElementById('clientName').value.trim();
+      if (!rawName) {
+        showToast('Escribe el nombre de la clienta para guardar en su cuenta');
+        document.getElementById('clientName').focus();
+        return;
+      }
+
+      const clientObj = ensureClientExists(rawName);
+      const { discountAmount, total, deposit } = getCalculation();
+      const descParts = cart.map(i => `${i.qty}x ${i.name} (${formatCOP(i.price)})`);
+      if (discountAmount > 0) descParts.push(`Desc: -${formatCOP(discountAmount)}`);
+
+      const saleDateVal = document.getElementById('saleDate').value || todayISO();
+      const depDateVal = document.getElementById('depositDate').value || saleDateVal;
+
+      if (deposit > 0 && depDateVal !== saleDateVal) {
+        ledger.unshift(
+          {
+            id: 'mov-' + (Date.now() + 1),
+            clientId: clientObj.id,
+            clientName: clientObj.name,
+            date: depDateVal,
+            type: 'ABONO',
+            description: `Abono al pedido del ${formatShortDate(saleDateVal)}`,
+            debe: 0,
+            abono: deposit,
+            items: []
+          },
+          {
+            id: 'mov-' + Date.now(),
+            clientId: clientObj.id,
+            clientName: clientObj.name,
+            date: saleDateVal,
+            type: 'VENTA',
+            description: descParts.join(' • '),
+            debe: total,
+            abono: 0,
+            items: JSON.parse(JSON.stringify(cart))
+          }
+        );
+      } else {
+        ledger.unshift({
+          id: 'mov-' + Date.now(),
+          clientId: clientObj.id,
+          clientName: clientObj.name,
+          date: saleDateVal,
+          type: deposit > 0 ? 'MIXTO' : 'VENTA',
+          description: descParts.join(' • '),
+          debe: total,
+          abono: deposit,
+          items: JSON.parse(JSON.stringify(cart))
+        });
+      }
+
+      saveClientsAndLedger();
+      renderRecentLedger();
+      renderClients();
+      const updatedStats = getClientSummary(clientObj.id);
+      clearCurrentReceipt(true);
+      showToast(`✅ Guardado en cuenta de ${clientObj.name} (Saldo: ${formatCOP(updatedStats.saldo)})`);
+    }
+
+    function renderRecentLedger() {
+      const container = document.getElementById('recentLedgerContainer');
+      if (ledger.length === 0) {
+        container.innerHTML = `<div class="cart-empty" style="padding:10px;">Aún no hay movimientos registrados.</div>`;
+        return;
+      }
+      const recent = [...ledger].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 12);
+      container.innerHTML = recent.map(m => {
+        const tagClass = m.type === 'ABONO' ? 'abono' : (m.type === 'MIXTO' ? 'mixto' : 'venta');
+        return `
+          <div class="mov-row" onclick="openStatementModal('${m.clientId}')" style="cursor:pointer;">
+            <div>
+              <div><span class="mov-tag ${tagClass}">${m.type}</span> <strong style="font-size:0.86rem;">${m.clientName}</strong></div>
+              <div class="mov-desc">${m.description}</div>
+              <div class="mov-date">${formatShortDate(m.date)}</div>
+            </div>
+            <div class="mov-amounts">
+              ${m.debe > 0 ? `<div style="color:var(--accent); font-weight:800; font-size:0.86rem;">+${formatCOP(m.debe)}</div>` : ''}
+              ${m.abono > 0 ? `<div style="color:var(--success); font-weight:800; font-size:0.86rem;">-${formatCOP(m.abono)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function drawBonaHeader(ctx, width, headerHeight, subtitle) {
+      ctx.fillStyle = '#8E1352';
+      ctx.fillRect(0, 0, width, headerHeight);
+
+      // Circular monogram badge inspired by Bóna Atelier logo
+      ctx.fillStyle = '#FAF1E6';
+      ctx.beginPath();
+      ctx.arc(68, headerHeight / 2, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#C21872';
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Bᗺ', 68, headerHeight / 2 + 10);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText('BÓNA ATELIER', 120, 52);
+
+      ctx.font = '17px sans-serif';
+      ctx.fillStyle = '#FAF1E6';
+      ctx.fillText('Cali, Colombia • Envíos Nacionales • Cel: 318 424 7693', 120, 82);
+      ctx.fillText(subtitle, 120, 108);
+    }
+
+    function generateImageReceipt() {
+      if (cart.length === 0) { showToast('Agrega al menos un producto primero'); return; }
+      const canvas = document.getElementById('receiptCanvas');
+      const ctx = canvas.getContext('2d');
+      const client = document.getElementById('clientName').value.trim() || 'Cliente';
+      const saleDateRaw = document.getElementById('saleDate').value;
+      const today = saleDateRaw
+        ? formatShortDate(saleDateRaw)
+        : new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' });
+      const { subtotal, discountAmount, total, deposit, balance } = getCalculation();
+
+      const width = 760;
+      const lineHeight = 52;
+      const extraRows = (discountAmount > 0 ? 1 : 0) + (deposit > 0 ? 2 : 0);
+      const height = 390 + (cart.length * lineHeight) + (extraRows * 38);
+
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+
+      drawBonaHeader(ctx, width, 125, 'COMPROBANTE DE COMPRA');
+
+      ctx.fillStyle = '#2D2228';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(`Cliente: ${client}`, 36, 168);
+
+      ctx.fillStyle = '#6E5D66';
+      ctx.font = '18px sans-serif';
+      ctx.fillText(`Fecha: ${today}`, 36, 196);
+
+      let y = 225;
+      ctx.fillStyle = '#FCE4F1';
+      ctx.fillRect(36, y, width - 72, 38);
+      ctx.fillStyle = '#8E1352';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('CANT / PRENDA', 48, y + 25);
+      ctx.textAlign = 'right';
+      ctx.fillText('TOTAL', width - 48, y + 25);
+      ctx.textAlign = 'left';
+
+      y += 62;
+      cart.forEach(item => {
+        ctx.fillStyle = '#2D2228';
+        ctx.font = 'bold 18px sans-serif';
+        const label = `${item.qty}x ${item.name} (${item.size})`;
+        ctx.fillText(label.substring(0, 44), 48, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(formatCOP(item.qty * item.price), width - 48, y);
+        ctx.textAlign = 'left';
+
+        ctx.strokeStyle = '#F3EBF0';
+        ctx.beginPath();
+        ctx.moveTo(36, y + 16);
+        ctx.lineTo(width - 36, y + 16);
+        ctx.stroke();
+
+        y += lineHeight;
+      });
+
+      y += 12;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#6E5D66';
+      ctx.font = '19px sans-serif';
+      ctx.fillText(`Subtotal: ${formatCOP(subtotal)}`, width - 48, y);
+
+      if (discountAmount > 0) {
+        y += 34;
+        ctx.fillStyle = '#2E7D32';
+        ctx.fillText(`Descuento: -${formatCOP(discountAmount)}`, width - 48, y);
+      }
+
+      y += 42;
+      ctx.fillStyle = '#8E1352';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(`TOTAL A PAGAR: ${formatCOP(total)}`, width - 48, y);
+
+      if (deposit > 0) {
+        y += 36;
+        ctx.fillStyle = '#2D2228';
+        ctx.font = '20px sans-serif';
+        ctx.fillText(`Abono recibido: ${formatCOP(deposit)}`, width - 48, y);
+
+        y += 34;
+        ctx.fillStyle = balance === 0 ? '#2E7D32' : '#C21872';
+        ctx.font = 'bold 21px sans-serif';
+        ctx.fillText(balance === 0 ? 'ESTADO: PAGADO EN SU TOTALIDAD' : `SALDO PENDIENTE: ${formatCOP(balance)}`, width - 48, y);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6E5D66';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('WhatsApp: 318 424 7693 • Bóna Atelier (Mariana Guañarita)', width / 2, height - 38);
+      ctx.fillText('¡Gracias por preferir Bóna Atelier!', width / 2, height - 16);
+      ctx.textAlign = 'left';
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('imageModalTitle').textContent = 'Comprobante de Venta';
+      document.getElementById('receiptPreviewImg').src = dataUrl;
+      const safeName = client.replace(/[^a-zA-Z0-9]/g, '_');
+      document.getElementById('downloadReceiptLink').download = `Recibo_Bona_Atelier_${safeName}.png`;
+      document.getElementById('downloadReceiptLink').href = dataUrl;
+      document.getElementById('imageModal').classList.add('open');
+    }
+
+    // --- CLIENTS & CARTERA ---
+    function setClientFilter(filter, btn) {
+      clientFilter = filter;
+      document.querySelectorAll('#tab-clients .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderClients();
+    }
+
+    function renderClients() {
+      const q = document.getElementById('clientSearchInput').value.trim().toLowerCase();
+      const container = document.getElementById('clientsListContainer');
+
+      const enriched = clients.map(c => ({
+        ...c,
+        stats: getClientSummary(c.id, yearFilter)
+      })).filter(c => {
+        if (yearFilter !== 'all' && c.stats.count === 0) return false;
+        const matchesQ = c.name.toLowerCase().includes(q) || (c.phone && c.phone.includes(q)) || (c.notes && c.notes.toLowerCase().includes(q));
+        if (!matchesQ) return false;
+        if (clientFilter === 'debt') return c.stats.saldo > 0;
+        if (clientFilter === 'settled') return c.stats.saldo === 0;
+        if (clientFilter === 'credit') return c.stats.saldo < 0;
+        return true;
+      });
+
+      enriched.sort((a, b) => b.stats.saldo - a.stats.saldo);
+
+      if (enriched.length === 0) {
+        container.innerHTML = `<div class="card cart-empty">No hay clientas en esta vista. Usa <strong>+ Nueva</strong> para registrar tu primera clienta.</div>`;
+        return;
+      }
+
+      container.innerHTML = enriched.map(c => {
+        const s = c.stats.saldo;
+        const cardClass = s > 0 ? 'has-debt' : (s < 0 ? 'has-credit' : 'is-settled');
+        const badgeClass = s > 0 ? 'debt' : (s < 0 ? 'credit' : 'settled');
+        const badgeText = s > 0 ? `Debe: ${formatCOP(s)}` : (s < 0 ? `A favor: ${formatCOP(Math.abs(s))}` : 'Al día $0');
+        return `
+          <div class="client-card ${cardClass}">
+            <div class="cc-top" onclick="openStatementModal('${c.id}')" style="cursor:pointer;">
+              <div>
+                <div class="cc-name">${c.name}</div>
+                <div class="cc-meta">${c.stats.count} movs • Último: ${formatShortDate(c.stats.lastDate)}${c.phone ? ' • 📞 ' + c.phone : ''}</div>
+              </div>
+              <span class="balance-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="cc-metrics" onclick="openStatementModal('${c.id}')" style="cursor:pointer;">
+              <div><span>Total Debe</span><strong>${formatCOP(c.stats.debe)}</strong></div>
+              <div><span>Total Abonado</span><strong style="color:var(--success);">${formatCOP(c.stats.abono)}</strong></div>
+              <div><span>Saldo Actual</span><strong style="color:${s > 0 ? 'var(--accent)' : 'var(--primary)'};">${formatCOP(s)}</strong></div>
+            </div>
+            <div class="cc-actions">
+              <button type="button" class="btn btn-success btn-sm" style="width:100%;" onclick="openQuickDepositModal('${c.id}')">💵 Abono</button>
+              <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="openStatementModal('${c.id}')">📄 Estado Cuenta</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="generateClientStatementImage('${c.id}')">🖼️ PNG</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openStatementModal(clientId) {
+      const cli = clients.find(c => c.id === clientId);
+      if (!cli) return;
+      activeStatementClientId = clientId;
+      const st = getClientSummary(clientId);
+
+      document.getElementById('stmtClientName').textContent = cli.name;
+      document.getElementById('stmtClientMeta').textContent = `${st.count} movimientos • Tel: ${cli.phone || 'Sin registrar'}${cli.notes ? ' • ' + cli.notes : ''}`;
+
+      document.getElementById('stmtSummaryBox').innerHTML = `
+        <div><span>Total Vendido</span><strong>${formatCOP(st.debe)}</strong></div>
+        <div><span>Total Abonado</span><strong style="color:var(--success);">${formatCOP(st.abono)}</strong></div>
+        <div><span>Saldo Pendiente</span><strong style="color:${st.saldo > 0 ? 'var(--accent)' : 'var(--success)'};">${formatCOP(st.saldo)}</strong></div>
+      `;
+
+      document.getElementById('btnStmtAddDeposit').onclick = () => { closeModal('statementModal'); openQuickDepositModal(clientId); };
+      document.getElementById('btnStmtImagePNG').onclick = () => generateClientStatementImage(clientId);
+      document.getElementById('btnStmtExportExcel').onclick = () => exportToExcel(clientId);
+      document.getElementById('btnStmtNewSale').onclick = () => {
+        closeModal('statementModal');
+        document.getElementById('clientName').value = cli.name;
+        onPosClientInput();
+        switchTab('pos');
+      };
+      document.getElementById('btnStmtEditClient').onclick = () => { closeModal('statementModal'); openClientModal(clientId); };
+
+      const clientYears = Array.from(new Set(
+        ledger.filter(m => m.clientId === clientId && m.date && m.date.length >= 4)
+              .map(m => m.date.slice(0, 4))
+      )).sort((a, b) => b.localeCompare(a));
+      const stmtYearSel = document.getElementById('stmtYearSelect');
+      stmtYearSel.innerHTML = `<option value="all">Todos los años</option>` +
+        clientYears.map(y => `<option value="${y}">${y}</option>`).join('');
+      stmtYearSel.value = (yearFilter !== 'all' && clientYears.includes(yearFilter)) ? yearFilter : 'all';
+
+      document.getElementById('stmtFilterSelect').value = 'recent';
+      refreshCurrentStatement();
+      document.getElementById('statementModal').classList.add('open');
+    }
+
+    function parseMovementItems(m) {
+      if (Array.isArray(m.items) && m.items.length > 0) {
+        return m.items.map(it => {
+          const qty = Number(it.qty) || 1;
+          const unitPrice = Number(it.price) || 0;
+          return {
+            qty,
+            name: it.name || 'Producto',
+            size: it.size && it.size !== 'Talla Única' ? ` (${it.size})` : '',
+            unitPrice,
+            lineTotal: qty * unitPrice
+          };
+        });
+      }
+      const desc = (m.description || '').trim();
+      if (!desc || (Number(m.debe) || 0) === 0) return [];
+      const parts = desc.split(' • ').map(s => s.trim()).filter(Boolean);
+      return parts.map((part, idx) => {
+        const cleanPart = part.replace(/^Desc:\s*-[$0-9.,]+/i, '').trim();
+        const mQty = cleanPart.match(/^(\d+)\s*x?\s+(.+)$/i);
+        const qty = mQty ? parseInt(mQty[1], 10) : 1;
+        const label = mQty ? mQty[2].trim() : cleanPart;
+        let unitPrice = 0;
+        const mUnit = cleanPart.match(/(?:c\/?u|cu|\$)\s*\$?\s*([\d.,]+)\s*(mil)?/i);
+        if (mUnit) {
+          let rawNum = parseFloat(mUnit[1].replace(/\./g, '').replace(',', '.'));
+          if (mUnit[2] && rawNum < 1000) rawNum = rawNum * 1000;
+          if (!isNaN(rawNum)) unitPrice = rawNum;
+        }
+        const lineTotal = parts.length === 1 ? (Number(m.debe) || 0) : (unitPrice > 0 ? unitPrice * qty : 0);
+        return { qty, name: label || `Producto ${idx + 1}`, size: '', unitPrice, lineTotal };
+      }).filter(it => it.name);
+    }
+
+    function formatMovementDetailHTML(m) {
+      const parsedItems = parseMovementItems(m);
+      const hasDebt = (Number(m.debe) || 0) > 0;
+      const hasAbono = (Number(m.abono) || 0) > 0;
+      if (hasDebt && parsedItems.length > 0) {
+        const linesHtml = parsedItems.map(it => {
+          const totalTxt = it.lineTotal > 0 ? ` — <strong>${formatCOP(it.lineTotal)}</strong>` : '';
+          const unitTxt = it.qty > 1 && it.unitPrice > 0 ? ` <span style="color:var(--muted); font-size:0.74rem;">(${formatCOP(it.unitPrice)} c/u)</span>` : '';
+          return `<div style="padding:2px 0 2px 8px; border-left:2px solid #EBDCE4; font-size:0.81rem;">• <strong>${it.qty}x</strong> ${it.name}${it.size}${unitTxt}${totalTxt}</div>`;
+        }).join('');
+        const abonoLine = hasAbono ? `<div style="margin-top:4px; color:var(--success); font-weight:700; font-size:0.8rem;">💵 Abono en este movimiento: -${formatCOP(m.abono)}</div>` : '';
+        return `<div style="margin-top:4px;">${linesHtml}${abonoLine}</div>`;
+      }
+      return `<div class="mov-desc">${m.description || (hasAbono ? 'Abono a cuenta' : 'Movimiento')}</div>`;
+    }
+
+    function refreshCurrentStatement() {
+      if (!activeStatementClientId) return;
+      const filterMode = document.getElementById('stmtFilterSelect').value;
+      const stmtYear = document.getElementById('stmtYearSelect') ? document.getElementById('stmtYearSelect').value : 'all';
+      const listEl = document.getElementById('stmtMovementsList');
+
+      const chronological = ledger
+        .filter(m => m.clientId === activeStatementClientId)
+        .sort((a, b) => {
+          const dCmp = (a.date || '').localeCompare(b.date || '');
+          return dCmp !== 0 ? dCmp : String(a.id).localeCompare(String(b.id));
+        });
+
+      let running = 0;
+      const withRunning = chronological.map(m => {
+        running += (Number(m.debe) || 0) - (Number(m.abono) || 0);
+        return { ...m, runningBalance: running };
+      });
+
+      let ordered = [...withRunning].reverse();
+      if (stmtYear !== 'all') ordered = ordered.filter(m => (m.date || '').startsWith(stmtYear));
+      if (filterMode === 'ventas') ordered = ordered.filter(m => (Number(m.debe) || 0) > 0);
+      if (filterMode === 'abonos') ordered = ordered.filter(m => (Number(m.abono) || 0) > 0);
+      if (filterMode === 'recent') ordered = ordered.slice(0, 40);
+
+      if (ordered.length === 0) {
+        listEl.innerHTML = `<div class="cart-empty">No hay movimientos en este filtro.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = ordered.map(m => {
+        const tagClass = m.type === 'ABONO' ? 'abono' : (m.type === 'MIXTO' ? 'mixto' : 'venta');
+        const debeVal = Number(m.debe) || 0;
+        const abonoVal = Number(m.abono) || 0;
+        return `
+          <div class="mov-row">
+            <div style="flex:1;">
+              <div>
+                <span class="mov-tag ${tagClass}">${m.type}</span>
+                <strong class="mov-date" style="color:var(--primary);">${formatShortDate(m.date)}</strong>
+              </div>
+              ${formatMovementDetailHTML(m)}
+              <div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">Saldo acumulado en fecha: <strong>${formatCOP(m.runningBalance)}</strong></div>
+            </div>
+            <div class="mov-amounts">
+              ${debeVal > 0 ? `<div style="color:var(--accent); font-weight:800; font-size:0.86rem;">Compra: +${formatCOP(debeVal)}</div>` : ''}
+              ${abonoVal > 0 ? `<div style="color:var(--success); font-weight:800; font-size:0.86rem;">Abono: -${formatCOP(abonoVal)}</div>` : ''}
+              <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:5px;">
+                <button type="button" style="border:none; background:none; color:var(--info); font-weight:700; font-size:0.75rem; cursor:pointer; padding:0;" onclick="openEditMovementModal('${m.id}')">✏️ Editar</button>
+                <button type="button" style="border:none; background:none; color:#B0BEC5; font-size:0.75rem; cursor:pointer; padding:0;" onclick="deleteMovement('${m.id}')">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteMovement(movId) {
+      if (!confirm('¿Eliminar este movimiento del estado de cuenta?')) return;
+      ledger = ledger.filter(m => m.id !== movId);
+      saveClientsAndLedger();
+      renderRecentLedger();
+      renderClients();
+      if (activeStatementClientId) openStatementModal(activeStatementClientId);
+      showToast('Movimiento eliminado');
+    }
+
+    // --- EDIT MOVEMENT ---
+    let editMovItems = [];
+
+    function openEditMovementModal(movId) {
+      const m = ledger.find(x => x.id === movId);
+      if (!m) return;
+
+      document.getElementById('editMovId').value = m.id;
+      document.getElementById('editMovClientLabel').textContent = `Clienta: ${m.clientName || ''}`;
+      document.getElementById('editMovDate').value = m.date || todayISO();
+      document.getElementById('editMovAbono').value = Number(m.abono) || 0;
+
+      const isDepositOnly = (Number(m.debe) || 0) === 0 && (Number(m.abono) || 0) > 0;
+      document.getElementById('editMovMode').value = isDepositOnly ? 'ABONO' : 'VENTA';
+
+      if (isDepositOnly) {
+        document.getElementById('editMovTitle').textContent = 'Editar Abono';
+        document.getElementById('editMovAbonoLabel').textContent = 'Valor del Abono ($)';
+        document.getElementById('editMovSaleSection').style.display = 'none';
+        document.getElementById('editMovDepositOnlySection').style.display = 'block';
+        document.getElementById('editMovDescInput').value = m.description || 'Abono recibido';
+      } else {
+        document.getElementById('editMovTitle').textContent = 'Editar Venta / Devolución';
+        document.getElementById('editMovAbonoLabel').textContent = 'Abono en esta venta ($)';
+        document.getElementById('editMovSaleSection').style.display = 'block';
+        document.getElementById('editMovDepositOnlySection').style.display = 'none';
+        document.getElementById('editMovSearchInput').value = '';
+        document.getElementById('editMovSearchResults').classList.remove('open');
+        document.getElementById('editMovDiscount').value = 0;
+        document.getElementById('editMovNote').value = '';
+
+        if (Array.isArray(m.items) && m.items.length > 0) {
+          editMovItems = JSON.parse(JSON.stringify(m.items));
+        } else {
+          const parsed = parseMovementItems(m);
+          editMovItems = parsed.map((it, idx) => ({
+            uid: 'emi-' + Date.now() + '-' + idx,
+            prodId: null,
+            name: it.name,
+            size: (it.size || '').replace(/[()]/g, '').trim() || 'Talla Única',
+            qty: it.qty || 1,
+            price: it.unitPrice > 0 ? it.unitPrice : (it.lineTotal && it.qty ? Math.round(it.lineTotal / it.qty) : 0)
+          }));
+          if (editMovItems.length === 0) {
+            editMovItems = [{ uid: 'emi-' + Date.now(), prodId: null, name: m.description || 'Venta', size: 'Talla Única', qty: 1, price: Number(m.debe) || 0 }];
+          }
+        }
+        renderEditMovItems();
+      }
+      document.getElementById('editMovementModal').classList.add('open');
+    }
+
+    function renderEditMovSearch() {
+      const q = document.getElementById('editMovSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('editMovSearchResults');
+      const filtered = catalog.filter(p =>
+        p.name.toLowerCase().includes(q) || (p.size && p.size.toLowerCase().includes(q))
+      );
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="search-item"><span class="si-meta">Sin resultados</span></div>`;
+      } else {
+        box.innerHTML = filtered.slice(0, 20).map(p => `
+          <div class="search-item" onclick="addCatalogItemToEditMov('${p.id}')">
+            <div>
+              <div class="si-name">${p.name}</div>
+              <div class="si-meta">${p.size || 'Talla Única'} • Detal: ${formatCOP(p.retail)} | Mayor: ${formatCOP(p.wholesale)}</div>
+            </div>
+            <div class="si-price">${formatCOP(p.retail)}</div>
+          </div>
+        `).join('');
+      }
+      box.classList.add('open');
+    }
+
+    function addCatalogItemToEditMov(prodId) {
+      const prod = catalog.find(p => p.id === prodId);
+      if (!prod) return;
+      editMovItems.push({ uid: 'emi-' + Date.now() + Math.random(), prodId: prod.id, name: prod.name, size: prod.size || 'Talla Única', qty: 1, price: prod.retail, cost: Number(prod.cost) || 0 });
+      document.getElementById('editMovSearchInput').value = '';
+      document.getElementById('editMovSearchResults').classList.remove('open');
+      renderEditMovItems();
+    }
+
+    function addManualItemToEditMov() {
+      const name = prompt('Nombre de la prenda o ítem a agregar:');
+      if (!name || !name.trim()) return;
+      const price = Math.max(0, parseFloat(prompt('Precio unitario ($):', '0')) || 0);
+      editMovItems.push({ uid: 'emi-' + Date.now() + Math.random(), prodId: null, name: name.trim(), size: 'Talla Única', qty: 1, price, cost: 0 });
+      renderEditMovItems();
+    }
+
+    function updateEditMovQty(idx, delta) {
+      if (!editMovItems[idx]) return;
+      editMovItems[idx].qty = (Number(editMovItems[idx].qty) || 1) + delta;
+      if (editMovItems[idx].qty <= 0) editMovItems.splice(idx, 1);
+      renderEditMovItems();
+    }
+
+    function updateEditMovPrice(idx, val) {
+      if (!editMovItems[idx]) return;
+      editMovItems[idx].price = Math.max(0, Number(val) || 0);
+      recalcEditMovTotals();
+      const subEl = document.getElementById('edit-sub-' + idx);
+      if (subEl) subEl.textContent = formatCOP(editMovItems[idx].qty * editMovItems[idx].price);
+    }
+
+    function removeEditMovItem(idx) {
+      editMovItems.splice(idx, 1);
+      renderEditMovItems();
+    }
+
+    function renderEditMovItems() {
+      const container = document.getElementById('editMovItemsContainer');
+      if (editMovItems.length === 0) {
+        container.innerHTML = `<div class="cart-empty" style="padding:10px;">Sin prendas. Si se devolvió todo, puedes eliminar el movimiento o agregar otra prenda.</div>`;
+      } else {
+        container.innerHTML = editMovItems.map((it, idx) => `
+          <div class="cart-item" style="margin-bottom:6px; padding:8px;">
+            <div class="ci-top" style="margin-bottom:6px;">
+              <div>
+                <div class="ci-title" style="font-size:0.86rem;">${it.name}</div>
+                <span class="ci-size">${it.size || 'Talla Única'}</span>
+              </div>
+              <button type="button" class="btn-remove" title="Devolver / quitar prenda" onclick="removeEditMovItem(${idx})">&times;</button>
+            </div>
+            <div class="ci-controls">
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="updateEditMovQty(${idx}, -1)">−</button>
+                <span class="qty-val">${it.qty}</span>
+                <button type="button" class="qty-btn" onclick="updateEditMovQty(${idx}, 1)">+</button>
+              </div>
+              <div>
+                <input type="number" class="ci-price-input" value="${it.price}" min="0" oninput="updateEditMovPrice(${idx}, this.value)" />
+              </div>
+              <div class="ci-subtotal" id="edit-sub-${idx}">${formatCOP(it.qty * it.price)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      recalcEditMovTotals();
+    }
+
+    function recalcEditMovTotals() {
+      if (document.getElementById('editMovMode').value === 'ABONO') return;
+      const subtotal = editMovItems.reduce((acc, it) => acc + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+      const disc = Math.max(0, Number(document.getElementById('editMovDiscount').value) || 0);
+      const total = Math.max(0, subtotal - disc);
+      const abono = Math.max(0, Number(document.getElementById('editMovAbono').value) || 0);
+      document.getElementById('editMovLblTotal').textContent = formatCOP(total);
+      document.getElementById('editMovLblAbono').textContent = formatCOP(abono);
+      document.getElementById('editMovLblSaldo').textContent = formatCOP(total - abono);
+    }
+
+    function saveEditedMovement() {
+      const movId = document.getElementById('editMovId').value;
+      const m = ledger.find(x => x.id === movId);
+      if (!m) return;
+
+      const newDate = document.getElementById('editMovDate').value || todayISO();
+      const mode = document.getElementById('editMovMode').value;
+      const newAbono = Math.max(0, Math.round(Number(document.getElementById('editMovAbono').value) || 0));
+
+      m.date = newDate;
+      m.abono = newAbono;
+
+      if (mode === 'ABONO') {
+        m.debe = 0;
+        m.type = 'ABONO';
+        m.description = document.getElementById('editMovDescInput').value.trim() || 'Abono recibido';
+        m.items = [];
+      } else {
+        const subtotal = editMovItems.reduce((acc, it) => acc + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+        const disc = Math.max(0, Math.round(Number(document.getElementById('editMovDiscount').value) || 0));
+        const total = Math.max(0, subtotal - disc);
+        const extraNote = document.getElementById('editMovNote').value.trim();
+
+        const descParts = editMovItems.map(i => `${i.qty}x ${i.name} (${formatCOP(i.price)})`);
+        if (disc > 0) descParts.push(`Desc: -${formatCOP(disc)}`);
+        if (extraNote) descParts.push(extraNote);
+
+        m.debe = total;
+        m.type = (newAbono > 0 && total > 0) ? 'MIXTO' : (total > 0 ? 'VENTA' : 'ABONO');
+        m.description = descParts.join(' • ') || (newAbono > 0 ? 'Abono recibido' : 'Venta sin ítems');
+        m.items = JSON.parse(JSON.stringify(editMovItems));
+      }
+
+      saveClientsAndLedger();
+      renderRecentLedger();
+      renderClients();
+      closeModal('editMovementModal');
+      if (activeStatementClientId) openStatementModal(activeStatementClientId);
+      showToast('✅ Movimiento actualizado correctamente');
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    }
+
+    function generateClientStatementImage(clientId) {
+      const cli = clients.find(c => c.id === clientId);
+      if (!cli) return;
+      const st = getClientSummary(clientId);
+
+      const chronological = ledger
+        .filter(m => m.clientId === clientId)
+        .sort((a, b) => {
+          const dCmp = (a.date || '').localeCompare(b.date || '');
+          return dCmp !== 0 ? dCmp : String(a.id).localeCompare(String(b.id));
+        });
+
+      let running = 0;
+      const withRunning = chronological.map(m => {
+        running += (Number(m.debe) || 0) - (Number(m.abono) || 0);
+        return { ...m, runningBalance: running };
+      });
+
+      const movsToShow = withRunning.slice(-12);
+      const today = new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const tempCanvas = document.getElementById('receiptCanvas');
+      const tempCtx = tempCanvas.getContext('2d');
+      const width = 760;
+      const detailMaxWidth = 430;
+
+      const blocks = movsToShow.map(m => {
+        const debeVal = Number(m.debe) || 0;
+        const abonoVal = Number(m.abono) || 0;
+        const isAbono = abonoVal > 0 && debeVal === 0;
+        const isMixto = debeVal > 0 && abonoVal > 0;
+        const tipoTexto = isAbono ? 'ABONO' : (isMixto ? 'VENTA + ABONO' : 'VENTA');
+        const parsedItems = parseMovementItems(m);
+
+        const detailLines = [];
+        if (debeVal > 0 && parsedItems.length > 0) {
+          parsedItems.forEach(it => {
+            const unitPart = it.qty > 1 && it.unitPrice > 0 ? ` (${formatCOP(it.unitPrice)} c/u)` : '';
+            const totPart = it.lineTotal > 0 ? ` = ${formatCOP(it.lineTotal)}` : '';
+            const fullItem = `• ${it.qty}x ${it.name}${it.size}${unitPart}${totPart}`;
+            tempCtx.font = 'bold 16px sans-serif';
+            wrapCanvasText(tempCtx, fullItem, detailMaxWidth).forEach(wl => {
+              detailLines.push({ text: wl, color: '#2D2228', bold: true });
+            });
+          });
+          if (isMixto) detailLines.push({ text: `Abono recibido: -${formatCOP(abonoVal)}`, color: '#2E7D32', bold: true });
+        } else {
+          const fallbackText = (m.description || (isAbono ? 'Abono a cuenta' : 'Compra registrada')).replace(/\s+/g, ' ').trim();
+          tempCtx.font = '16px sans-serif';
+          wrapCanvasText(tempCtx, fallbackText, detailMaxWidth).forEach(wl => {
+            detailLines.push({ text: wl, color: '#2D2228', bold: false });
+          });
+        }
+
+        detailLines.push({ text: `Saldo acumulado: ${formatCOP(m.runningBalance)}`, color: '#6E5D66', bold: false, small: true });
+        const lineH = 22;
+        return { m, debeVal, abonoVal, isAbono, isMixto, tipoTexto, detailLines, lineH, blockHeight: Math.max(58, (detailLines.length * lineH) + 22) };
+      });
+
+      const headerHeight = 125;
+      const infoAndBalanceHeight = 152;
+      const tableHeaderHeight = 40;
+      const footerHeight = 76;
+      const bodyBlocksHeight = blocks.length > 0 ? blocks.reduce((sum, b) => sum + b.blockHeight, 0) : 64;
+      const height = headerHeight + infoAndBalanceHeight + tableHeaderHeight + bodyBlocksHeight + footerHeight + 16;
+
+      tempCanvas.width = width;
+      tempCanvas.height = height;
+      const ctx = tempCanvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+
+      drawBonaHeader(ctx, width, headerHeight, 'ESTADO DE CUENTA DETALLADO (ORDEN CRONOLÓGICO)');
+
+      ctx.fillStyle = '#2D2228';
+      ctx.font = 'bold 21px sans-serif';
+      ctx.fillText(`Clienta: ${cli.name}`, 36, 160);
+
+      ctx.fillStyle = '#6E5D66';
+      ctx.font = '17px sans-serif';
+      ctx.fillText(`Fecha de corte: ${today}  •  Mostrando ${blocks.length} movimiento(s) en orden`, 36, 186);
+
+      const saldoColor = st.saldo > 0 ? '#C21872' : (st.saldo < 0 ? '#1565C0' : '#2E7D32');
+      const saldoBg = st.saldo > 0 ? '#FCE4F1' : (st.saldo < 0 ? '#E3F2FD' : '#E8F5E9');
+      const saldoLabel = st.saldo > 0
+        ? `SALDO PENDIENTE TOTAL: ${formatCOP(st.saldo)}`
+        : (st.saldo < 0 ? `SALDO A FAVOR: ${formatCOP(Math.abs(st.saldo))}` : 'SALDO PENDIENTE: $0 (AL DÍA)');
+
+      ctx.fillStyle = saldoBg;
+      ctx.fillRect(36, 200, width - 72, 54);
+      ctx.strokeStyle = saldoColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 200, width - 72, 54);
+
+      ctx.fillStyle = saldoColor;
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(saldoLabel, width / 2, 235);
+      ctx.textAlign = 'left';
+
+      let y = 268;
+      ctx.fillStyle = '#FCE4F1';
+      ctx.fillRect(36, y, width - 72, tableHeaderHeight);
+      ctx.fillStyle = '#8E1352';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('FECHA / TIPO', 48, y + 25);
+      ctx.fillText('PRENDAS / DETALLE DEL MOVIMIENTO', 195, y + 25);
+      ctx.textAlign = 'right';
+      ctx.fillText('VALOR', width - 48, y + 25);
+      ctx.textAlign = 'left';
+
+      y += tableHeaderHeight + 8;
+
+      if (blocks.length === 0) {
+        ctx.fillStyle = '#6E5D66';
+        ctx.font = '18px sans-serif';
+        ctx.fillText('Sin movimientos registrados.', 48, y + 26);
+      } else {
+        blocks.forEach(b => {
+          ctx.fillStyle = '#2D2228';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(formatShortDate(b.m.date), 48, y + 18);
+
+          ctx.fillStyle = b.isAbono ? '#2E7D32' : (b.isMixto ? '#1565C0' : '#C21872');
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(b.tipoTexto, 48, y + 38);
+
+          let dy = y + 18;
+          b.detailLines.forEach(dl => {
+            ctx.fillStyle = dl.color;
+            ctx.font = dl.small ? '14px sans-serif' : (dl.bold ? 'bold 16px sans-serif' : '16px sans-serif');
+            ctx.fillText(dl.text, 195, dy);
+            dy += b.lineH;
+          });
+
+          ctx.textAlign = 'right';
+          if (b.isAbono) {
+            ctx.fillStyle = '#2E7D32';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(`-${formatCOP(b.abonoVal)}`, width - 48, y + 22);
+          } else if (b.isMixto) {
+            ctx.fillStyle = '#C21872';
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillText(`+${formatCOP(b.debeVal)}`, width - 48, y + 20);
+            ctx.fillStyle = '#2E7D32';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText(`Abono -${formatCOP(b.abonoVal)}`, width - 48, y + 40);
+          } else {
+            ctx.fillStyle = '#C21872';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(`+${formatCOP(b.debeVal)}`, width - 48, y + 22);
+          }
+          ctx.textAlign = 'left';
+
+          ctx.strokeStyle = '#EBDCE4';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(36, y + b.blockHeight - 4);
+          ctx.lineTo(width - 36, y + b.blockHeight - 4);
+          ctx.stroke();
+
+          y += b.blockHeight;
+        });
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6E5D66';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('WhatsApp: 318 424 7693 • Bóna Atelier (Mariana Guañarita)', width / 2, height - 38);
+      ctx.fillText('Bóna Atelier — ¡Gracias por tu preferencia!', width / 2, height - 15);
+      ctx.textAlign = 'left';
+
+      const dataUrl = tempCanvas.toDataURL('image/png');
+      document.getElementById('imageModalTitle').textContent = `Estado de Cuenta — ${cli.name}`;
+      document.getElementById('receiptPreviewImg').src = dataUrl;
+      const safeName = cli.name.replace(/[^a-zA-Z0-9]/g, '_');
+      document.getElementById('downloadReceiptLink').download = `Estado_Cuenta_Bona_Atelier_${safeName}.png`;
+      document.getElementById('downloadReceiptLink').href = dataUrl;
+      document.getElementById('imageModal').classList.add('open');
+    }
+
+    // --- QUICK DEPOSIT ---
+    function openQuickDepositModal(clientId = null) {
+      const inpClient = document.getElementById('depClientInput');
+      if (clientId) {
+        const cli = clients.find(c => c.id === clientId);
+        inpClient.value = cli ? cli.name : '';
+      } else {
+        inpClient.value = document.getElementById('clientName').value.trim();
+      }
+      document.getElementById('depAmountInput').value = '';
+      document.getElementById('depDateInput').value = todayISO();
+      document.getElementById('depNoteInput').value = 'Abono recibido';
+      updateDepositModalPreview();
+      document.getElementById('depositModal').classList.add('open');
+    }
+
+    function updateDepositModalPreview() {
+      const name = document.getElementById('depClientInput').value.trim();
+      const amount = parseFloat(document.getElementById('depAmountInput').value) || 0;
+      const infoEl = document.getElementById('depCurrentBalanceInfo');
+      const prevEl = document.getElementById('depNewBalancePreview');
+
+      const cli = findClientByName(name);
+      if (!cli) {
+        infoEl.textContent = name ? 'Clienta nueva (se creará automáticamente)' : '';
+        prevEl.style.display = 'none';
+        return;
+      }
+      const st = getClientSummary(cli.id);
+      infoEl.textContent = `Saldo pendiente actual: ${formatCOP(st.saldo)}`;
+
+      if (amount > 0) {
+        const nuevo = st.saldo - amount;
+        prevEl.style.display = 'block';
+        prevEl.innerHTML = `Saldo anterior: ${formatCOP(st.saldo)} → <span style="color:${nuevo <= 0 ? 'var(--success)' : 'var(--accent)'};">Nuevo saldo: ${formatCOP(nuevo)}</span>`;
+      } else {
+        prevEl.style.display = 'none';
+      }
+    }
+
+    function saveQuickDeposit() {
+      const rawName = document.getElementById('depClientInput').value.trim();
+      const amount = Math.round(parseFloat(document.getElementById('depAmountInput').value) || 0);
+      const dateVal = document.getElementById('depDateInput').value || todayISO();
+      const noteVal = document.getElementById('depNoteInput').value.trim() || 'Abono recibido';
+
+      if (!rawName) { showToast('Ingresa el nombre de la clienta'); return; }
+      if (amount <= 0) { showToast('Ingresa un valor de abono válido'); return; }
+
+      const cli = ensureClientExists(rawName);
+      ledger.unshift({
+        id: 'mov-' + Date.now(),
+        clientId: cli.id,
+        clientName: cli.name,
+        date: dateVal,
+        type: 'ABONO',
+        description: noteVal,
+        debe: 0,
+        abono: amount,
+        items: []
+      });
+
+      saveClientsAndLedger();
+      renderRecentLedger();
+      renderClients();
+      onPosClientInput();
+      closeModal('depositModal');
+      showToast(`✅ Abono de ${formatCOP(amount)} registrado a ${cli.name}`);
+    }
+
+    // --- CREATE / EDIT CLIENT ---
+    function openClientModal(clientId = null) {
+      const titleEl = document.getElementById('clientModalTitle');
+      const idEl = document.getElementById('editClientId');
+      const nameEl = document.getElementById('cliNameInput');
+      const phoneEl = document.getElementById('cliPhoneInput');
+      const notesEl = document.getElementById('cliNotesInput');
+      const initBalGroup = document.getElementById('cliInitialBalanceGroup');
+      const initBalInput = document.getElementById('cliInitialBalanceInput');
+
+      if (clientId) {
+        const cli = clients.find(c => c.id === clientId);
+        if (!cli) return;
+        titleEl.textContent = 'Editar Datos de Clienta';
+        idEl.value = cli.id;
+        nameEl.value = cli.name;
+        phoneEl.value = cli.phone || '';
+        notesEl.value = cli.notes || '';
+        initBalGroup.style.display = 'none';
+      } else {
+        titleEl.textContent = 'Nueva Clienta';
+        idEl.value = '';
+        nameEl.value = '';
+        phoneEl.value = '';
+        notesEl.value = '';
+        initBalInput.value = '';
+        initBalGroup.style.display = 'block';
+      }
+      document.getElementById('clientModal').classList.add('open');
+    }
+
+    function saveClient() {
+      const id = document.getElementById('editClientId').value;
+      const name = document.getElementById('cliNameInput').value.trim().replace(/\s+/g, ' ');
+      const phone = document.getElementById('cliPhoneInput').value.trim();
+      const notes = document.getElementById('cliNotesInput').value.trim();
+      if (!name) { showToast('Escribe el nombre de la clienta'); return; }
+
+      if (id) {
+        const cli = clients.find(c => c.id === id);
+        if (cli) {
+          cli.name = name;
+          cli.phone = phone;
+          cli.notes = notes;
+          ledger.forEach(m => { if (m.clientId === id) m.clientName = name; });
+        }
+        showToast('Datos de clienta actualizados ✅');
+      } else {
+        if (findClientByName(name)) { showToast('Ya existe una clienta con ese nombre'); return; }
+        const newCli = { id: slugifyName(name) + '-' + String(Date.now()).slice(-4), name, phone, notes, createdAt: todayISO() };
+        clients.push(newCli);
+
+        const initBal = Math.round(parseFloat(document.getElementById('cliInitialBalanceInput').value) || 0);
+        if (initBal > 0) {
+          ledger.unshift({ id: 'mov-' + Date.now(), clientId: newCli.id, clientName: newCli.name, date: todayISO(), type: 'VENTA', description: 'Saldo inicial cargado', debe: initBal, abono: 0, items: [] });
+        }
+        showToast('Clienta creada ✅');
+      }
+
+      saveClientsAndLedger();
+      renderClients();
+      renderRecentLedger();
+      closeModal('clientModal');
+    }
+
+    // --- CATALOG ---
+    function setCatalogFilter(filter, btn) {
+      catalogFilter = filter;
+      document.querySelectorAll('#tab-catalog .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
+      const container = document.getElementById('catalogListContainer');
+
+      const filtered = catalog.filter(p => {
+        const matchesQuery = p.name.toLowerCase().includes(q) || (p.size && p.size.toLowerCase().includes(q));
+        if (!matchesQuery) return false;
+        if (catalogFilter === 'avail') return !p.soldOut;
+        if (catalogFilter === 'out') return p.soldOut;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card cart-empty">Aún no hay productos registrados. Toca <strong>+ Nuevo Producto</strong> para empezar tu catálogo.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => `
+        <div class="prod-card ${p.soldOut ? 'is-sold-out' : ''}">
+          <div class="pc-header">
+            <div>
+              <div class="pc-name">${p.name}</div>
+              <span class="pc-size-badge">${p.size || 'Talla Única'}</span>
+            </div>
+            <button type="button" class="status-pill ${p.soldOut ? 'out' : 'avail'}" onclick="toggleSoldOut('${p.id}')">
+              ${p.soldOut ? '🚫 AGOTADO' : '✅ Disponible'}
+            </button>
+          </div>
+          <div class="pc-prices">
+            <div class="price-tag"><span>COSTO</span><strong style="color:var(--muted);">${formatCOP(p.cost || 0)}</strong></div>
+            <div class="price-tag"><span>POR MAYOR</span><strong>${formatCOP(p.wholesale)}</strong></div>
+            <div class="price-tag"><span>DETAL</span><strong>${formatCOP(p.retail)}</strong></div>
+          </div>
+          <div class="pc-actions">
+            <button type="button" class="btn btn-accent btn-sm" onclick="quickAddFromCatalog('${p.id}')">+ Al Recibo</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">✏️ Editar</button>
+            <button type="button" class="btn-remove" onclick="deleteProduct('${p.id}')">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSoldOut(id) {
+      const p = catalog.find(item => item.id === id);
+      if (!p) return;
+      p.soldOut = !p.soldOut;
+      saveCatalog();
+      renderCatalog();
+      showToast(p.soldOut ? `"${p.name}" marcado como AGOTADO` : `"${p.name}" disponible nuevamente`);
+    }
+
+    function quickAddFromCatalog(id) { addCatalogProductToCart(id); switchTab('pos'); }
+    function toggleCustomSizeInput() {
+      document.getElementById('prodSizeCustom').style.display = document.getElementById('prodSizeSelect').value === 'CUSTOM' ? 'block' : 'none';
+    }
+
+    function openProductModal(id = null) {
+      const titleEl = document.getElementById('prodModalTitle');
+      const idEl = document.getElementById('editProdId');
+      const nameEl = document.getElementById('prodNameInput');
+      const sizeSel = document.getElementById('prodSizeSelect');
+      const sizeCustom = document.getElementById('prodSizeCustom');
+      const costEl = document.getElementById('prodCostInput');
+      const whEl = document.getElementById('prodWholesaleInput');
+      const retEl = document.getElementById('prodRetailInput');
+
+      if (id) {
+        const p = catalog.find(item => item.id === id);
+        if (!p) return;
+        titleEl.textContent = 'Editar Producto';
+        idEl.value = p.id;
+        nameEl.value = p.name;
+        costEl.value = p.cost || 0;
+        whEl.value = p.wholesale;
+        retEl.value = p.retail;
+        const standardOptions = Array.from(sizeSel.options).map(o => o.value);
+        if (standardOptions.includes(p.size)) {
+          sizeSel.value = p.size; sizeCustom.style.display = 'none'; sizeCustom.value = '';
+        } else {
+          sizeSel.value = 'CUSTOM'; sizeCustom.style.display = 'block'; sizeCustom.value = p.size || 'Talla Única';
+        }
+      } else {
+        titleEl.textContent = 'Nuevo Producto';
+        idEl.value = ''; nameEl.value = ''; sizeSel.value = 'Talla Única';
+        sizeCustom.style.display = 'none'; sizeCustom.value = '';
+        costEl.value = ''; whEl.value = ''; retEl.value = '';
+      }
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function saveProduct() {
+      const id = document.getElementById('editProdId').value;
+      const name = document.getElementById('prodNameInput').value.trim();
+      const sizeSel = document.getElementById('prodSizeSelect').value;
+      const sizeCustom = document.getElementById('prodSizeCustom').value.trim();
+      const size = sizeSel === 'CUSTOM' ? (sizeCustom || 'Talla Única') : sizeSel;
+      const cost = parseFloat(document.getElementById('prodCostInput').value) || 0;
+      const wholesale = parseFloat(document.getElementById('prodWholesaleInput').value) || 0;
+      const retail = parseFloat(document.getElementById('prodRetailInput').value) || 0;
+
+      if (!name) { showToast('Ingresa el nombre del producto'); return; }
+
+      if (id) {
+        const p = catalog.find(item => item.id === id);
+        if (p) { p.name = name; p.size = size; p.cost = cost; p.wholesale = wholesale; p.retail = retail; }
+        showToast('Producto actualizado ✅');
+      } else {
+        catalog.unshift({ id: 'prod-' + Date.now(), name, size, cost, wholesale, retail, soldOut: false });
+        showToast('Producto agregado al catálogo ✅');
+      }
+
+      saveCatalog();
+      closeModal('productModal');
+      renderCatalog();
+    }
+
+    function deleteProduct(id) {
+      const p = catalog.find(item => item.id === id);
+      if (!p) return;
+      if (confirm(`¿Eliminar "${p.name}" del catálogo?`)) {
+        catalog = catalog.filter(item => item.id !== id);
+        saveCatalog();
+        renderCatalog();
+        showToast('Producto eliminado');
+      }
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function exportBackup() {
+      const data = { version: '1.0', store: 'Bóna Atelier', exportedAt: new Date().toISOString(), catalog, clients, ledger };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Respaldo_Bona_Atelier_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado ✅');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.catalog)) { catalog = parsed.catalog; saveCatalog(); }
+          if (Array.isArray(parsed.clients)) clients = parsed.clients;
+          if (Array.isArray(parsed.ledger)) ledger = parsed.ledger;
+          saveClientsAndLedger();
+          renderCatalog();
+          renderClients();
+          renderRecentLedger();
+          onPosClientInput();
+          showToast(`Respaldo cargado: ${clients.length} clientas y ${ledger.length} movimientos ✅`);
+        } catch (err) {
+          showToast('Archivo de respaldo inválido');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function saveCreditLimit() {
+      const val = Math.max(0, Number(document.getElementById('creditLimitInput').value) || 0);
+      localStorage.setItem(STORAGE_KEYS.CREDIT_LIMIT, String(val));
+    }
+
+    function renderDashboard() {
+      const yearSel = document.getElementById('dashYearSelect');
+      const years = getAvailableYears();
+      const prevVal = yearSel.value || 'all';
+      yearSel.innerHTML = `<option value="all">Todos los años</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+      yearSel.value = (prevVal === 'all' || years.includes(prevVal)) ? prevVal : 'all';
+      const selectedYear = yearSel.value;
+      const selectedMonth = document.getElementById('dashMonthSelect').value || 'all';
+
+      function matchesDashPeriod(dateStr) {
+        if (!dateStr) return selectedYear === 'all' && selectedMonth === 'all';
+        if (selectedYear !== 'all' && !dateStr.startsWith(selectedYear)) return false;
+        if (selectedMonth !== 'all' && dateStr.slice(5, 7) !== selectedMonth) return false;
+        return true;
+      }
+
+      const creditLimit = Math.max(0, Number(document.getElementById('creditLimitInput').value) || 300000);
+      let totalSales = 0, totalPaid = 0, totalCost = 0;
+      const monthlyMap = {};
+
+      ledger.forEach(m => {
+        if (!matchesDashPeriod(m.date || '')) return;
+        const d = Number(m.debe) || 0;
+        const a = Number(m.abono) || 0;
+        totalSales += d;
+        totalPaid += a;
+        const ym = (m.date && m.date.length >= 7) ? m.date.slice(0, 7) : 'Sin fecha';
+        if (!monthlyMap[ym]) monthlyMap[ym] = { sales: 0, paid: 0 };
+        monthlyMap[ym].sales += d;
+        monthlyMap[ym].paid += a;
+
+        if (Array.isArray(m.items) && m.items.length > 0) {
+          m.items.forEach(it => {
+            let unitCost = Number(it.cost) || 0;
+            if (!unitCost && it.prodId) {
+              const p = catalog.find(x => x.id === it.prodId);
+              if (p) unitCost = Number(p.cost) || 0;
+            }
+            totalCost += unitCost * (Number(it.qty) || 0);
+          });
+        }
+      });
+
+      const clientList = clients.map(c => ({ ...c, globalStats: getClientSummary(c.id, 'all') }));
+      const totalGlobalDebt = clientList.reduce((acc, c) => acc + Math.max(0, c.globalStats.saldo), 0);
+
+      document.getElementById('dashKpiSales').textContent = formatCOP(totalSales);
+      document.getElementById('dashKpiPaid').textContent = formatCOP(totalPaid);
+      document.getElementById('dashKpiDebt').textContent = formatCOP(totalGlobalDebt);
+      document.getElementById('dashKpiCost').textContent = formatCOP(totalCost);
+      document.getElementById('dashKpiNetProfit').textContent = formatCOP(totalSales - totalCost);
+
+      const debtors = clientList.filter(c => c.globalStats.saldo > 0).sort((a, b) => b.globalStats.saldo - a.globalStats.saldo);
+      const topContainer = document.getElementById('dashTopDebtorsContainer');
+      if (debtors.length === 0) {
+        topContainer.innerHTML = `<div class="cart-empty" style="padding:10px;">¡Excelente! Ninguna clienta tiene saldo pendiente.</div>`;
+      } else {
+        topContainer.innerHTML = debtors.slice(0, 15).map((c, idx) => {
+          const saldo = c.globalStats.saldo;
+          let riskBadge = '<span class="credit-risk-badge credit-risk-ok">✅ Crédito habilitado</span>';
+          if (creditLimit > 0 && saldo >= creditLimit) riskBadge = '<span class="credit-risk-badge credit-risk-high">🛑 NO FIAR MÁS (Supera tope)</span>';
+          else if (creditLimit > 0 && saldo >= creditLimit * 0.7) riskBadge = '<span class="credit-risk-badge credit-risk-mid">⚠️ Pedir abono antes de fiar</span>';
+          return `
+            <div class="rank-item">
+              <div style="flex:1; cursor:pointer;" onclick="openStatementModal('${c.id}')">
+                <div style="font-weight:800; font-size:0.9rem; color:var(--text);">#${idx + 1} ${c.name}</div>
+                <div style="margin-top:3px;">${riskBadge}</div>
+                <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Último mov: ${formatShortDate(c.globalStats.lastDate)}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:800; font-size:0.96rem; color:var(--accent);">${formatCOP(saldo)}</div>
+                <button type="button" class="btn btn-primary btn-sm" style="margin-top:4px; padding:4px 8px; font-size:0.72rem;" onclick="generateClientStatementImage('${c.id}')">🖼️ PNG</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const monthNames = { '01':'Ene','02':'Feb','03':'Mar','04':'Abr','05':'May','06':'Jun','07':'Jul','08':'Ago','09':'Sep','10':'Oct','11':'Nov','12':'Dic' };
+      const sortedMonths = Object.keys(monthlyMap).sort((a, b) => b.localeCompare(a));
+      const chartContainer = document.getElementById('dashMonthlyChartContainer');
+      if (sortedMonths.length === 0) {
+        chartContainer.innerHTML = `<div class="cart-empty" style="padding:10px;">Sin movimientos en este periodo.</div>`;
+        return;
+      }
+
+      const maxVal = Math.max(1, ...sortedMonths.map(k => Math.max(monthlyMap[k].sales, monthlyMap[k].paid)));
+      chartContainer.innerHTML = sortedMonths.map(ym => {
+        const { sales, paid } = monthlyMap[ym];
+        let label = ym;
+        if (ym.includes('-')) { const [y, m] = ym.split('-'); label = `${monthNames[m] || m} ${y}`; }
+        return `
+          <div class="dash-bar-row">
+            <div class="dash-bar-header">
+              <span>${label}</span>
+              <span>Ventas: ${formatCOP(sales)} | Abonos: <span style="color:var(--success);">${formatCOP(paid)}</span></span>
+            </div>
+            <div class="dash-bar-track" style="margin-bottom:3px;"><div class="dash-bar-fill-sales" style="width:${Math.round((sales / maxVal) * 100)}%;"></div></div>
+            <div class="dash-bar-track"><div class="dash-bar-fill-paid" style="width:${Math.round((paid / maxVal) * 100)}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportToExcel(onlyClientId = null) {
+      if (typeof XLSX === 'undefined') {
+        showToast('⚠️ Se requiere conexión a internet para cargar la librería Excel');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const creditLimit = Math.max(0, Number(document.getElementById('creditLimitInput')?.value) || 300000);
+      const monthNames = { '01':'Enero','02':'Febrero','03':'Marzo','04':'Abril','05':'Mayo','06':'Junio','07':'Julio','08':'Agosto','09':'Septiembre','10':'Octubre','11':'Noviembre','12':'Diciembre' };
+      const targetClients = onlyClientId ? clients.filter(c => c.id === onlyClientId) : clients;
+      const targetLedger = onlyClientId ? ledger.filter(m => m.clientId === onlyClientId) : ledger;
+
+      const totalVendido = targetLedger.reduce((s, m) => s + (Number(m.debe) || 0), 0);
+      const totalAbonado = targetLedger.reduce((s, m) => s + (Number(m.abono) || 0), 0);
+      const carteraPorCobrar = targetClients.reduce((s, c) => s + Math.max(0, getClientSummary(c.id).saldo), 0);
+
+      const dashRows = [
+        ['BÓNA ATELIER — DASHBOARD DE VENTAS Y CARTERA'],
+        ['Fecha de generación:', new Date().toLocaleDateString('es-CO'), 'Tope Alerta Crédito:', creditLimit],
+        [],
+        ['INDICADOR GENERAL', 'VALOR'],
+        ['Total Vendido Histórico', totalVendido],
+        ['Total Abonado Histórico', totalAbonado],
+        ['Saldo Total por Cobrar', carteraPorCobrar],
+        ['Clientas con Saldo Pendiente', targetClients.filter(c => getClientSummary(c.id).saldo > 0).length],
+        [],
+        ['VENTAS Y ABONOS POR MES'],
+        ['Año-Mes', 'Mes', 'Total Ventas ($)', 'Total Abonos ($)', 'Diferencia Mes ($)', 'Cant. Movimientos']
+      ];
+
+      const byMonth = {};
+      targetLedger.forEach(m => {
+        const ym = (m.date && m.date.length >= 7) ? m.date.slice(0, 7) : 'Sin fecha';
+        if (!byMonth[ym]) byMonth[ym] = { sales: 0, paid: 0, count: 0 };
+        byMonth[ym].sales += Number(m.debe) || 0;
+        byMonth[ym].paid += Number(m.abono) || 0;
+        byMonth[ym].count += 1;
+      });
+
+      Object.keys(byMonth).sort((a, b) => b.localeCompare(a)).forEach(ym => {
+        const [y, mo] = ym.split('-');
+        const r = byMonth[ym];
+        dashRows.push([ym, mo ? `${monthNames[mo] || mo} ${y}` : ym, r.sales, r.paid, r.sales - r.paid, r.count]);
+      });
+
+      dashRows.push([]);
+      dashRows.push(['RANKING DE CLIENTAS POR SALDO PENDIENTE (CONTROL DE CRÉDITO)']);
+      dashRows.push(['Puesto', 'Clienta', 'Teléfono', 'Saldo Pendiente ($)', 'Estado Crédito / Recomendación', 'Total Comprado ($)', 'Total Abonado ($)', 'Último Movimiento']);
+
+      targetClients.map(c => ({ ...c, st: getClientSummary(c.id) }))
+        .filter(c => c.st.saldo > 0 || onlyClientId)
+        .sort((a, b) => b.st.saldo - a.st.saldo)
+        .forEach((c, idx) => {
+          let estado = 'Crédito habilitado';
+          if (c.st.saldo >= creditLimit && creditLimit > 0) estado = 'NO FIAR MÁS — Solicitar abono grande primero';
+          else if (c.st.saldo >= creditLimit * 0.7 && creditLimit > 0) estado = 'PRECAUCIÓN — Pedir abono antes de dar más mercancía';
+          else if (c.st.saldo <= 0) estado = 'Al día ($0)';
+          dashRows.push([idx + 1, c.name, c.phone || '', c.st.saldo, estado, c.st.debe, c.st.abono, c.st.lastDate || '']);
+        });
+
+      const wsDash = XLSX.utils.aoa_to_sheet(dashRows);
+      wsDash['!cols'] = [{wch:16},{wch:28},{wch:18},{wch:20},{wch:42},{wch:18},{wch:18},{wch:18}];
+      XLSX.utils.book_append_sheet(wb, wsDash, 'Dashboard');
+
+      const clientsHeader = [['Clienta', 'Teléfono', 'Notas', 'Total Vendido ($)', 'Total Abonado ($)', 'Saldo Pendiente ($)', 'Estado Crédito', 'Cant. Movimientos', 'Última Fecha']];
+      targetClients.map(c => ({ ...c, st: getClientSummary(c.id) })).sort((a, b) => b.st.saldo - a.st.saldo).forEach(c => {
+        const estado = c.st.saldo >= creditLimit && creditLimit > 0 ? 'Tope superado — No fiar más' : (c.st.saldo > 0 ? 'Con saldo pendiente' : (c.st.saldo < 0 ? 'Saldo a favor' : 'Al día'));
+        clientsHeader.push([c.name, c.phone || '', c.notes || '', c.st.debe, c.st.abono, c.st.saldo, estado, c.st.count, c.st.lastDate || '']);
+      });
+      const wsClients = XLSX.utils.aoa_to_sheet(clientsHeader);
+      wsClients['!cols'] = [{wch:28},{wch:15},{wch:24},{wch:18},{wch:18},{wch:18},{wch:28},{wch:16},{wch:14}];
+      XLSX.utils.book_append_sheet(wb, wsClients, 'Cartera_Clientas');
+
+      const movHeader = [['Fecha', 'Año', 'Mes', 'Clienta', 'Tipo Movimiento', 'Detalle / Prendas', 'Venta / Cargo ($)', 'Abono ($)', 'Saldo Acumulado Clienta ($)']];
+      const chronoAll = [...targetLedger].sort((a, b) => {
+        const dCmp = (a.date || '').localeCompare(b.date || '');
+        return dCmp !== 0 ? dCmp : String(a.id).localeCompare(String(b.id));
+      });
+      const runningByCli = {};
+      chronoAll.map(m => {
+        runningByCli[m.clientId] = (runningByCli[m.clientId] || 0) + (Number(m.debe) || 0) - (Number(m.abono) || 0);
+        return { ...m, runBal: runningByCli[m.clientId] };
+      }).reverse().forEach(m => {
+        const yr = (m.date && m.date.length >= 4) ? m.date.slice(0, 4) : '';
+        const mo = (m.date && m.date.length >= 7) ? (monthNames[m.date.slice(5, 7)] || m.date.slice(5, 7)) : '';
+        movHeader.push([m.date || '', yr, mo, m.clientName || '', m.type || '', m.description || '', Number(m.debe) || 0, Number(m.abono) || 0, m.runBal]);
+      });
+      const wsMovs = XLSX.utils.aoa_to_sheet(movHeader);
+      wsMovs['!cols'] = [{wch:13},{wch:8},{wch:13},{wch:26},{wch:15},{wch:46},{wch:16},{wch:16},{wch:22}];
+      XLSX.utils.book_append_sheet(wb, wsMovs, 'Historico_Movimientos');
+
+      const singleCli = onlyClientId ? clients.find(c => c.id === onlyClientId) : null;
+      const safeCli = singleCli ? '_' + singleCli.name.replace(/[^a-zA-Z0-9]/g, '_') : '';
+      const fileName = `Bona_Atelier${safeCli}_${todayISO()}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`📊 Excel "${fileName}" descargado`);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
